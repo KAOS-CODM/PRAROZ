@@ -41,7 +41,7 @@ function normalizeStr(value, fallback = '') {
 
 function safeImage(value) {
   const v = normalizeStr(value);
-  return v || '/images/thumbnail/praroz-thumbnail.webp';
+  return v || '/images/thumbnail/og.webp';
 }
 
 function buildRobotsMetaHtml() {
