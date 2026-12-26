@@ -1,17 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" type="text/css" href="/css/styles.css">
-
-        <!-- Font Awesome -->
-        <link rel="stylesheet" type="text/css" href="/assets/fontawesome/css/all.min.css">
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css2?family=Tangerin&display=swap " rel="stylesheet">
-        <link rel="icon" type="image/png" href="/images/favicon.ico">
-    </head>
-    <body class="min-h-screen flex flex-col bg-stone-50 text-slate-800 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/carousel.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    <link rel="icon" type="image/png" href="/images/favicon.ico">
+</head>
+<body class="min-h-screen flex flex-col bg-paper text-ink dark:bg-night dark:text-shell transition-colors">
         <div class="background"></div>
 
         <header id="navbar-container"></header>
@@ -20,135 +17,162 @@
             <!-- Theme Toggle -->
             <button
                 id="theme-toggle"
-                class="fixed bottom-5 left-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-white text-black shadow-lg transition-all duration-300 hover:scale-110 hover:bg-slate-700 hover:dark:bg-slate-300 dark:bg-slate-700 dark:text-gray-300 dark:border dark:border-gray-700"
+                class="fixed bottom-5 left-5 z-50 border border-ink/20 bg-paper px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell"
+                aria-label="Toggle dark mode"
             >
-                🌙
+                <i class="fa-solid fa-moon" aria-hidden="true"></i>
             </button>
 
             <!-- HERO + INTRO (from contents.json via project.js) -->
-            <section id="content" class="mx-auto max-w-5xl px-6 py-10 [&_h1]:text-4xl [&_h1]:font-bold [&_h1]:mb-6 [&_h2]:text-3xl [&_h2]:font-semibold [&_h2]:mt-10 [&_h2]:mb-5 [&_h3]:text-2xl [&_h3]:font-semibold [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:mb-5 [&_p]:leading-8 [&_p]:text-lg [&_p]:text-gray-700 dark:[&_p]:text-gray-300 [&_strong]:font-semibold [&_strong]:text-orange-500 [&_em]:italic [&_a]:text-orange-500 hover:[&_a]:underline [&_ul]:my-6 [&_ul]:list-disc [&_ul]:pl-8 [&_ol]:my-6 [&_ol]:list-decimal [&_ol]:pl-8 [&_li]:mb-3 [&_li]:leading-8 [&_img]:rounded-xl [&_img]:shadow-lg [&_img]:mx-auto" data-reveal="up"></section>
+            <section id="content" class="mx-auto max-w-5xl px-6 py-10 [&_h1]:text-4xl [&_h1]:font-bold [&_h1]:mb-6 [&_h2]:text-3xl [&_h2]:font-semibold [&_h2]:mt-10 [&_h2]:mb-5 [&_h3]:text-2xl [&_h3]:font-semibold [&_h3]:mt-8 [&_h3]:mb-4 [&_p]:mb-5 [&_p]:leading-8 [&_p]:text-lg [&_p]:text-ink/60 dark:[&_p]:text-shell/60 [&_strong]:font-semibold [&_strong]:text-clay [&_em]:italic [&_a]:text-saffron hover:[&_a]:underline [&_ul]:my-6 [&_ul]:list-disc [&_ul]:pl-8 [&_ol]:my-6 [&_ol]:list-decimal [&_ol]:pl-8 [&_li]:mb-3 [&_li]:leading-8 [&_img]:rounded-xl [&_img]:shadow-lg [&_img]:mx-auto" data-reveal="up"></section>
 
                      <!-- Search Bar - Above Recipes -->
             <div class="mb-8 w-full">
                 <div class="relative">
                     <div class="relative">
-                        <input 
-                            type="text" 
-                            id="search-input" 
-                            placeholder="Search for recipes..." 
-                            class="w-full rounded-2xl border border-stone-200 bg-white px-6 py-4 pl-14 text-sm text-slate-700 shadow-sm transition-all duration-300 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:placeholder-slate-400"
+                        <input
+                            type="search"
+                            id="search-input"
+                            placeholder="Search for recipes..."
+                            aria-label="Search recipes"
+                            autocomplete="off"
+                            class="fw-input pl-12 pr-12"
                         />
-                        <i class="fas fa-search absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500"></i>
-                        <button id="clear-search" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 hidden">
-                            <i class="fas fa-times-circle"></i>
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-ink/40 dark:text-shell/40" aria-hidden="true"></i>
+                        <button id="clear-search" class="absolute right-4 top-1/2 hidden -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/50 hover:text-clay dark:text-shell/50 dark:hover:text-saffron">
+                            Clear
                         </button>
                     </div>
-                    <div id="search-results" class="hidden absolute top-full left-0 right-0 mt-2 max-h-96 overflow-y-auto rounded-xl border border-stone-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900 z-50"></div>
+                    <div id="search-results" class="mt-3 hidden max-h-96 overflow-y-auto fw-search-suggestions dark:border-shell/20 dark:bg-night"></div>
                 </div>
             </div>
 
-            <!-- Featured Categories -->
-            <section class="mt-10" aria-labelledby="featured-categories-title" data-reveal="up">
-                <div class="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <!-- Journal stories -->
+            <section class="mt-10 border-t border-ink/15 pt-10 dark:border-shell/15" aria-labelledby="explore-stories-title" data-reveal="up">
+                <div class="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600 dark:text-orange-400">Featured</p>
-                        <h2 id="featured-categories-title" class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Explore the best of PraRoz</h2>
+                        <p class="fw-kicker">Stories</p>
+                        <h2 id="explore-stories-title" class="mt-2 font-display text-4xl font-medium tracking-[-0.02em] text-ink dark:text-shell">From the journal</h2>
+                        <p class="mt-2 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">Reporting, essays and guides from FOODWAYS.</p>
+                    </div>
+                    <a href="/articles" class="fw-link">All stories</a>
+                </div>
+                <div id="explore-stories" aria-live="polite">
+                    <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">Loading stories...</p>
+                </div>
+            </section>
+
+            <!-- Featured Categories -->
+            <section class="mt-14 border-t border-ink/15 pt-10 dark:border-shell/15" aria-labelledby="featured-categories-title" data-reveal="up">
+                <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="fw-kicker">Featured</p>
+                        <h2 id="featured-categories-title" class="mt-3 font-display text-4xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Explore the best of FOODWAYS</h2>
+                        <p class="mt-3 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">A few corners of the archive worth starting with.</p>
                     </div>
                 </div>
                 <div id="featured-categories" class="min-h-30"></div>
             </section>
 
             <!-- Browse All Categories Grid -->
-            <section class="mt-10" aria-labelledby="all-categories-title" data-reveal="up">
-                <div class="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <section class="mt-14 border-t border-ink/15 pt-10 dark:border-shell/15" aria-labelledby="all-categories-title" data-reveal="up">
+                <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600 dark:text-orange-400">Categories</p>
-                        <h2 id="all-categories-title" class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Browse all categories</h2>
+                        <p class="fw-kicker">Categories</p>
+                        <h2 id="all-categories-title" class="mt-3 font-display text-4xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Browse all categories</h2>
+                        <p class="mt-3 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">Every corner of the recipe archive, from slow stews to sweet bakes.</p>
                     </div>
                 </div>
                 <div id="all-categories-grid" class="min-h-30"></div>
             </section>
 
-            <!-- Why Explore Section (static HTML) -->
-            <section class="mt-14" data-reveal="up">
-                <div class="grid gap-8 md:grid-cols-2 md:items-center">
-                    <div data-reveal="up" class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600 dark:text-orange-400">Why Explore</p>
-                        <h2 class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Premium recipes, thoughtfully curated</h2>
-                        <ul class="mt-6 space-y-3 text-slate-700 dark:text-slate-300">
-                            <li class="flex items-start gap-3"><i class="fa-solid fa-circle-check mt-1 text-orange-500"></i><span><strong>Clear steps</strong> that make cooking feel effortless.</span></li>
-                            <li class="flex items-start gap-3"><i class="fa-solid fa-circle-check mt-1 text-orange-500"></i><span><strong>Real ingredients</strong> and practical tips for real kitchens.</span></li>
-                            <li class="flex items-start gap-3"><i class="fa-solid fa-circle-check mt-1 text-orange-500"></i><span><strong>Built for discovery</strong>—find your next favorite by category.</span></li>
-                        </ul>
+            <!-- Random recipe discovery showcase -->
+            <section class="mt-14 border-t border-ink/15 pt-10 dark:border-shell/15" aria-labelledby="explore-discover-title" data-reveal="up">
+                <div class="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="fw-kicker">From the archive</p>
+                        <h2 id="explore-discover-title" class="mt-3 font-display text-4xl font-medium tracking-[-0.02em] text-ink dark:text-shell">A little something to discover.</h2>
+                        <p class="mt-3 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">A few recipes, chosen at random, to cook or keep for later.</p>
+                    </div>
+                    <a href="/explore" id="explore-discover-refresh" class="fw-link" aria-label="Show another selection">Another selection</a>
+                </div>
+                <div id="explore-discovery-carousel" aria-live="polite">
+                    <div class="border-t border-ink/15 py-8 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/50 dark:border-shell/15 dark:text-shell/50">
+                        Loading recipes...
+                    </div>
+                </div>
+            </section>
+
+            <!-- Why FOODWAYS (static HTML) -->
+            <section class="mt-14 border-t border-ink/15 pt-10 dark:border-shell/15" data-reveal="up">
+                <div class="grid gap-10 md:grid-cols-[0.38fr_0.62fr]">
+                    <div>
+                        <p class="fw-kicker">Why FOODWAYS</p>
+                        <h2 class="mt-3 max-w-sm font-display text-4xl font-medium leading-tight tracking-[-0.02em] text-ink dark:text-shell">
+                            A journal for the way food travels.
+                        </h2>
                     </div>
 
-                    <div data-reveal="up" class="rounded-3xl border border-stone-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                        <div class="inline-flex items-center gap-2 rounded-full bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i>
-                            <span>Designed to feel premium</span>
-                        </div>
-                        <div class="mt-6 space-y-4">
-                            <p class="text-lg leading-8 text-slate-600 dark:text-slate-300">
-                                Explore is where curated categories meet a premium handcrafted feel—so you can browse faster and cook confidently.
-                            </p>
-                            <p class="text-lg leading-8 text-slate-600 dark:text-slate-300">
-                                Start with featured categories, then dive into the full grid.
-                            </p>
-                        </div>
+                    <div class="fw-prose max-w-2xl">
+                        <p>
+                            FOODWAYS follows dishes across kitchens, borders and generations - from the places they begin to the tables where they are made again.
+                        </p>
+                        <p>
+                            Every recipe is a record of place, memory and exchange. The archive is a way into those stories, not a substitute for them.
+                        </p>
                     </div>
                 </div>
             </section>
 
             <!-- Popular Recipes Preview (existing functionality) -->
-            <section class="mt-14" data-reveal="up">
-                <div class="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+            <section class="mt-14 border-t border-ink/15 pt-10 dark:border-shell/15" data-reveal="up">
+                <div class="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                     <div>
-                        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600 dark:text-orange-400">Popular</p>
-                        <h2 class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Popular recipes preview</h2>
+                        <p class="fw-kicker">From the archive</p>
+                        <h2 class="mt-2 font-display text-4xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Latest recipes</h2>
                     </div>
                 </div>
 
                 <!-- project.js uses #recipe-container -->
-                <div
-                    id="recipe-container"
-                    class="mx-auto w-full max-w-300 grid grid-cols-[repeat(auto-fit,minmax(350px,1fr))] gap-4 p-4 rounded-xl border border-amber-500 shadow-lg box-border max-md:grid-cols-[repeat(auto-fit,minmax(220px,1fr))]"
-                ></div>
+                <div id="recipe-container" class="w-full"></div>
             </section>
 
             <!-- Newsletter CTA (static) -->
-            <section class="mt-14" data-reveal="up">
-                <div class="relative overflow-hidden rounded-3xl border border-stone-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                    <div class="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-orange-500/15 blur-3xl dark:bg-orange-500/10"></div>
-                    <div class="relative grid gap-6 md:grid-cols-2 md:items-center">
-                        <div data-reveal="up" class="space-y-4">
-                            <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600 dark:text-orange-400">Newsletter</p>
-                            <h2 class="text-3xl font-semibold text-slate-900 dark:text-white">Get new recipes every week</h2>
-                            <p class="text-lg leading-8 text-slate-600 dark:text-slate-300">Join PraRoz and receive fresh category drops and popular recipes—straight to your inbox.</p>
+            <section class="mt-14 border-t border-ink/15 pt-10 dark:border-shell/15" data-reveal="up">
+                <div class="grid gap-8 md:grid-cols-[0.9fr_1.1fr] md:items-end">
+                    <div>
+                        <p class="fw-kicker">The Dispatch</p>
+                        <h2 class="mt-3 font-display text-4xl font-medium tracking-[-0.02em] text-ink dark:text-shell">
+                            A letter from the journal.
+                        </h2>
+                        <p class="mt-3 max-w-md text-sm leading-7 text-ink/60 dark:text-shell/60">
+                            Occasional notes on food, place and the people who keep both alive.
+                        </p>
+                    </div>
+
+                    <form id="newsletter-form" class="w-full md:max-w-xl md:justify-self-end">
+                        <label for="newsletter-email" class="fw-meta">Email address</label>
+
+                        <div class="mt-3 flex flex-col gap-3 sm:flex-row">
+                            <input
+                                id="newsletter-email"
+                                name="email"
+                                type="email"
+                                required
+                                maxlength="255"
+                                placeholder="you@example.com"
+                                class="fw-input"
+                            />
+                            <button type="submit" class="fw-button sm:shrink-0">
+                                Subscribe
+                            </button>
                         </div>
 
-                        <div data-reveal="up" class="flex items-center md:justify-end">
-                            <form id="newsletter-form" class="w-full md:max-w-md">
-                                <div class="flex flex-col gap-3 sm:flex-row sm:items-stretch">
-                                    <input
-                                        id="newsletter-email"
-                                        name="email"
-                                        type="email"
-                                        required
-                                        placeholder="you@example.com"
-                                        class="w-full rounded-full border border-stone-200 bg-white px-5 py-3 text-slate-700 shadow-sm outline-none transition focus:border-orange-400 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                                    />
-                                    <button
-                                        type="submit"
-                                        class="rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500 transition hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200"
-                                    >
-                                        Subscribe
-                                    </button>
-                                </div>
-                                <p id="newsletter-message" class="hidden mt-3 text-sm"></p>
-                                <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">No spam. Unsubscribe anytime.</p>
-                            </form>
-                        </div>
-                    </div>
+                        <p id="newsletter-message" class="mt-3 hidden text-sm"></p>
+                        <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+                            No spam. Unsubscribe anytime.
+                        </p>
+                    </form>
                 </div>
             </section>
         </main>
@@ -156,6 +180,7 @@
         <footer id="dynamic-footer"></footer>
 
         <script src="/js/config.js" defer></script>
+        <script src="/js/cms-api.js" defer></script>
         <script src="/js/navbar.js" defer></script>
         <script src="/js/sidebar.js" defer></script>
         <script src="/js/footer.js" defer></script>
@@ -164,6 +189,7 @@
         <script src="/js/reveal.js" defer></script>
 
         <!-- Explore categories (db-driven) -->
+        <script src="/js/recipe-carousel.js" defer></script>
         <script src="/js/explore.js" defer></script>
         <script src="/js/subscribe.js" defer></script>
     </body>

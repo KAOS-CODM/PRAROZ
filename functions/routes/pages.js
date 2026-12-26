@@ -4,7 +4,10 @@ const fs = require('fs');
 
 const metaTags = require('../metatags');
 const storage = require('../services/storage');
-const { sanitizeMeta, escapeHtml } = require('../services/htmlSafe');
+const editorialQueries = require('../services/editorial/contentQueries');
+const { sanitizeMeta, escapeHtml, jsonLdScript } = require('../services/htmlSafe');
+const { getAdminCookieToken, resolveAdminToken, clearAdminAuthCookie } = require('../services/auth');
+const { can } = require('../services/editorial/permissions');
 
 const router = express.Router();
 
@@ -53,7 +56,9 @@ function buildRobotsMetaHtml() {
 }
 
 function buildTitleHtml(title) {
-  return `<title>${sanitizeMeta(title)} | Praroz™</title>`;
+  const safeTitle = sanitizeMeta(title);
+  const fullTitle = /FOODWAYS/i.test(safeTitle) ? safeTitle : `${safeTitle} | FOODWAYS`;
+  return `<title>${fullTitle}</title>`;
 }
 
 function buildDescriptionHtml(description) {
@@ -99,10 +104,10 @@ function buildTwitterCardHtml({ title, description, image, card }) {
 function buildMetaTags(pageMeta, req) {
   const canonicalUrl = getCanonicalUrl(req);
 
-  const title = normalizeStr(pageMeta?.title, metaTags?.home?.title || 'Praroz');
+  const title = normalizeStr(pageMeta?.title, metaTags?.home?.title || 'FOODWAYS');
   const description = normalizeStr(
     pageMeta?.description,
-    metaTags?.home?.description || 'Delicious recipes and cooking ideas from Praroz.'
+    metaTags?.home?.description || 'Delicious recipes and cooking ideas from FOODWAYS.'
   );
   const image = safeImage(pageMeta?.image);
 
@@ -115,7 +120,7 @@ function buildMetaTags(pageMeta, req) {
     description,
     image,
     url: canonicalUrl,
-    siteName: 'Praroz',
+    siteName: 'FOODWAYS',
     type: pageMeta?.ogType || 'website',
   };
 
@@ -278,16 +283,16 @@ function buildRecipeJsonLd(recipe, req) {
     author: recipe?.author?.name
       ? {
           '@type': 'Person',
-          name: normalizeStr(recipe.author.name, 'Praroz'),
+          name: normalizeStr(recipe.author.name, 'FOODWAYS'),
         }
       : {
           '@type': 'Person',
-          name: 'Praroz',
+          name: 'FOODWAYS',
         },
 
     publisher: {
       '@type': 'Organization',
-      name: 'Praroz',
+      name: 'FOODWAYS',
     },
 
     mainEntityOfPage: {
@@ -318,7 +323,7 @@ function buildRecipeJsonLd(recipe, req) {
 
 function buildPageJsonLd(pageType, req, pageMeta) {
   const canonicalUrl = getCanonicalUrl(req);
-  const title = normalizeStr(pageMeta?.title, metaTags?.home?.title || 'Praroz');
+  const title = normalizeStr(pageMeta?.title, metaTags?.home?.title || 'FOODWAYS');
   const description = normalizeStr(pageMeta?.description, metaTags?.home?.description || '');
   const image = safeImage(pageMeta?.image);
 
@@ -407,7 +412,7 @@ function capitalizeFirst(s = '') {
 
 function buildRecipeSeoHtml({ recipe, req }) {
   const canonicalUrl = getCanonicalUrl(req);
-  const title = normalizeStr(recipe?.name, metaTags?.home?.title || 'Praroz');
+  const title = normalizeStr(recipe?.name, metaTags?.home?.title || 'FOODWAYS');
   const description = normalizeStr(recipe?.description, metaTags?.home?.description || '');
   const image = safeImage(recipe?.image);
 
@@ -419,7 +424,7 @@ function buildRecipeSeoHtml({ recipe, req }) {
   // - OpenGraph + Twitter (complete + og:url etc)
   // - JSON-LD
   const keywords = recipe?.keywords || recipe?.extraContent?.keywords;
-  const authorName = recipe?.author?.name || recipe?.chef || 'Praroz';
+  const authorName = recipe?.author?.name || recipe?.chef || 'FOODWAYS';
 
   const seoHtml = `
     ${buildTitleHtml(title)}
@@ -436,7 +441,7 @@ function buildRecipeSeoHtml({ recipe, req }) {
       description,
       image,
       url: canonicalUrl,
-      siteName: 'Praroz',
+      siteName: 'FOODWAYS',
       type: 'recipe',
     })}
 
@@ -447,8 +452,8 @@ function buildRecipeSeoHtml({ recipe, req }) {
       card: 'summary_large_image',
     })}
 
-    <script type="application/ld+json">${escapeHtml(JSON.stringify(buildRecipeJsonLd(recipe, req)))}</script>
-    <script type="application/ld+json">${escapeHtml(JSON.stringify(buildBreadcrumbJsonLd(req, recipe)))}</script>
+    ${jsonLdScript(buildRecipeJsonLd(recipe, req))}
+    ${jsonLdScript(buildBreadcrumbJsonLd(req, recipe))}
 
     ${GA_SCRIPT}
   `;
@@ -470,7 +475,7 @@ function injectCommonSeoForStaticPage(html, pageKey, req) {
   const pageJsonLd = buildPageJsonLd(pageTypeForSchema, req, meta);
 
   const jsonLdHtml = `
-    <script type="application/ld+json">${escapeHtml(JSON.stringify(pageJsonLd))}</script>
+    ${jsonLdScript(pageJsonLd)}
   `;
 
   // Inject both meta tags and schema JSON-LD
@@ -504,15 +509,26 @@ router.get('/sitemap.xml', async (req, res) => {
     { url: '/', changefreq: 'daily', priority: 1.0 },
     { url: '/about', changefreq: 'weekly', priority: 0.8 },
     { url: '/appetizers', changefreq: 'weekly', priority: 0.8 },
+    { url: '/articles', changefreq: 'daily', priority: 0.9 },
+    { url: '/breakfast', changefreq: 'weekly', priority: 0.8 },
     { url: '/burgers', changefreq: 'weekly', priority: 0.8 },
+    { url: '/collections', changefreq: 'weekly', priority: 0.8 },
     { url: '/contact', changefreq: 'weekly', priority: 0.8 },
+    { url: '/contributors', changefreq: 'weekly', priority: 0.8 },
     { url: '/desserts', changefreq: 'weekly', priority: 0.8 },
+    { url: '/discover', changefreq: 'weekly', priority: 0.9 },
+    { url: '/drinks', changefreq: 'weekly', priority: 0.8 },
     { url: '/explore', changefreq: 'weekly', priority: 0.9 },
+    { url: '/main-dishes', changefreq: 'weekly', priority: 0.8 },
     { url: '/pasta', changefreq: 'weekly', priority: 0.8 },
     { url: '/pizza', changefreq: 'weekly', priority: 0.8 },
     { url: '/privacy', changefreq: 'weekly', priority: 0.8 },
+    { url: '/rice-grains', changefreq: 'weekly', priority: 0.8 },
     { url: '/salads', changefreq: 'weekly', priority: 0.8 },
+    { url: '/snacks-small-chops', changefreq: 'weekly', priority: 0.8 },
+    { url: '/soups-stews', changefreq: 'weekly', priority: 0.8 },
     { url: '/submit', changefreq: 'weekly', priority: 0.8 },
+    { url: '/topics', changefreq: 'weekly', priority: 0.8 },
     { url: '/terms', changefreq: 'weekly', priority: 0.8 },
   ];
 
@@ -528,22 +544,29 @@ router.get('/sitemap.xml', async (req, res) => {
   }
 
   try {
-    const recipes = await storage.getRecipes({});
-    for (const recipe of recipes) {
-      const category = normalizeStr(recipe?.category, '');
-      const slug = toSlugForUrl(recipe?.name || '');
-      if (!category || !slug) continue;
-
-      const loc = `${baseUrl}/recipes/${encodeURIComponent(category)}/${encodeURIComponent(slug)}`;
-
-      const lastmod = toIsoDate(recipe?.dateModified) || toIsoDate(recipe?.datePublished) || toIsoDate(recipe?.updated_at) || toIsoDate(recipe?.created_at);
-
-      xml += `<url>`;
-      xml += `<loc>${loc}</loc>`;
-      if (lastmod) xml += `<lastmod>${lastmod}</lastmod>`;
-      xml += `<changefreq>weekly</changefreq>`;
-      xml += `<priority>0.9</priority>`;
-      xml += `</url>\n`;
+    // Fetch all published recipes (paginated storage API)
+    let page = 1;
+    const limit = 100;
+    while (true) {
+      const result = await storage.getRecipes({ filter: {}, page, limit });
+      const list = Array.isArray(result?.recipes) ? result.recipes : [];
+      for (const recipe of list) {
+        const status = String(recipe?.status || 'published').toLowerCase();
+        if (status && status !== 'published') continue;
+        const canonicalSlug = String(recipe?.slug || '').trim() || toSlugForUrl(recipe?.name || '');
+        if (!canonicalSlug) continue;
+        const loc = `${baseUrl}/recipes/${encodeURIComponent(canonicalSlug)}`;
+        const lastmod = toIsoDate(recipe?.dateModified) || toIsoDate(recipe?.datePublished) || toIsoDate(recipe?.updated_at) || toIsoDate(recipe?.created_at);
+        xml += `<url>`;
+        xml += `<loc>${loc}</loc>`;
+        if (lastmod) xml += `<lastmod>${lastmod}</lastmod>`;
+        xml += `<changefreq>weekly</changefreq>`;
+        xml += `<priority>0.9</priority>`;
+        xml += `</url>\n`;
+      }
+      if (!result?.pagination?.hasNext) break;
+      page += 1;
+      if (page > 100) break;
     }
   } catch (err) {
     // If sitemap generation fails, still return static pages.
@@ -557,59 +580,697 @@ router.get('/sitemap.xml', async (req, res) => {
 /* =====================================================
    ADMIN ROUTES (MUST BE BEFORE STATIC FALLBACK)
 ===================================================== */
-router.get('/admin', (_req, res) => {
-  res.sendFile(path.join(__dirname, '../../views/admin/dashboard.html'));
+
+const ADMIN_LOGIN_PATH = '/admin/login';
+const ADMIN_ACCESS_DENIED_VIEW = path.join(__dirname, '../../views/admin/access-denied.html');
+const ADMIN_PASSWORD_CHANGE_PATH = '/admin/login?notice=password-change-required';
+
+function normalizeSafeNextPath(value) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (!trimmed.startsWith('/admin')) return false;
+  if (trimmed.startsWith('//')) return false;
+  if (trimmed.includes('\\')) return false;
+  if (/[\u0000-\u001f\u007f]/.test(trimmed)) return false;
+  // disallow protocol-like patterns
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed, 'http://localhost');
+    if (parsed.origin !== 'http://localhost') return false;
+    const pathname = parsed.pathname || '';
+    if (!pathname.startsWith('/admin')) return false;
+    if (pathname === '/admin/login' || pathname === '/adminLogin' || pathname === '/admin/logout') return false;
+    // Strip nested redirect/control params to prevent loops and param smuggling.
+    parsed.searchParams.delete('next');
+    parsed.searchParams.delete('notice');
+    const search = parsed.searchParams.toString();
+    return pathname + (search ? `?${search}` : '');
+  } catch {
+    return false;
+  }
+}
+
+function getSafeNext(req) {
+  const candidate = req.originalUrl || req.url || '';
+  return normalizeSafeNextPath(candidate) || '/admin';
+}
+
+function redirectToAdminLogin(req, res) {
+  const next = getSafeNext(req);
+  const params = new URLSearchParams();
+  if (next && next !== '/admin') params.set('next', next);
+  const suffix = params.toString();
+  return res.redirect(302, ADMIN_LOGIN_PATH + (suffix ? `?${suffix}` : ''));
+}
+
+function redirectToPasswordChange(req, res) {
+  const next = getSafeNext(req);
+  const params = new URLSearchParams({ notice: 'password-change-required' });
+  if (next && next !== '/admin') params.set('next', next);
+  return res.redirect(302, `${ADMIN_LOGIN_PATH}?${params.toString()}`);
+}
+
+async function resolvePageAdmin(req) {
+  const token = getAdminCookieToken(req);
+  if (!token) return { status: 'unauthenticated' };
+  try {
+    const admin = await resolveAdminToken(token);
+    if (!admin) return { status: 'unauthenticated' };
+    return { status: 'authenticated', admin };
+  } catch {
+    return { status: 'unauthenticated' };
+  }
+}
+
+function serveAccessDenied(_req, res) {
+  return res.status(403).sendFile(ADMIN_ACCESS_DENIED_VIEW);
+}
+
+const ADMIN_PAGE_POLICY = [
+  { pattern: /^\/admin\/?$/, permission: null },
+  { pattern: /^\/admin\/dashboard\/?$/, permission: null },
+  { pattern: /^\/admin\/overview\/?$/, permission: null },
+  { pattern: /^\/admin\/articles\/?$/, permission: 'content:read:own' },
+  { pattern: /^\/admin\/article-editor\/?$/, permission: 'content:read:own' },
+  { pattern: /^\/admin\/media(?:\/create)?\/?$/, permission: 'media:manage' },
+  { pattern: /^\/admin\/contributors(?:\/create)?\/?$/, permission: 'contributor:manage' },
+  { pattern: /^\/admin\/topics(?:\/create)?\/?$/, permission: 'taxonomy:manage' },
+  { pattern: /^\/admin\/tags(?:\/create)?\/?$/, permission: 'taxonomy:manage' },
+  { pattern: /^\/admin\/collections(?:\/create)?\/?$/, permission: 'collection:manage' },
+  { pattern: /^\/admin\/recipes\/?$/, permission: 'content:review' },
+  { pattern: /^\/admin\/moderation\/?$/, permission: 'content:review' },
+  { pattern: /^\/admin\/comments\/?$/, permission: 'content:review' },
+  { pattern: /^\/admin\/contacts(?:\/create)?\/?$/, permission: 'content:review' },
+  { pattern: /^\/admin\/users\/?$/, permission: 'user:manage' },
+  { pattern: /^\/admin\/audit\/?$/, permission: 'audit:read' },
+  { pattern: /^\/admin\/settings\/?$/, permission: 'settings:manage' },
+];
+
+function getAdminPathPermission(pathname) {
+  const clean = String(pathname || '').replace(/\/+$/, '') || '/admin';
+  for (const entry of ADMIN_PAGE_POLICY) {
+    if (entry.pattern.test(clean)) return { matched: true, permission: entry.permission };
+  }
+  return { matched: false, permission: null };
+}
+
+function isAdminDestinationAuthorized(admin, destinationPath) {
+  const safe = normalizeSafeNextPath(destinationPath);
+  if (!safe) return false;
+  let pathname;
+  try {
+    pathname = new URL(safe, 'http://localhost').pathname;
+  } catch {
+    return false;
+  }
+  const policy = getAdminPathPermission(pathname);
+  if (!policy.matched) return false; // unknown admin path: not an allowed destination
+  if (!policy.permission) return true; // authenticated admin identity only
+  return can(admin?.role, policy.permission);
+}
+
+function getAuthorizedLandingPath(admin) {
+  const candidatesByRole = {
+    administrator: ['/admin/dashboard'],
+    editor: ['/admin/dashboard'],
+    author: ['/admin/articles'],
+    contributor: ['/admin/articles'],
+  };
+  const candidates = candidatesByRole[admin?.role] || ['/admin/dashboard', '/admin/articles'];
+  for (const candidate of candidates) {
+    if (isAdminDestinationAuthorized(admin, candidate)) return candidate;
+  }
+  if (isAdminDestinationAuthorized(admin, '/admin/dashboard')) return '/admin/dashboard';
+  if (isAdminDestinationAuthorized(admin, '/admin/articles')) return '/admin/articles';
+  return '/admin/dashboard';
+}
+
+function serveAdminLogin(_req, res) {
+  return res.sendFile(path.join(__dirname, '../../views/admin/login.html'));
+}
+
+function buildAdminLoginRedirectUrl(req) {
+  const params = new URLSearchParams();
+  const next = typeof req.query?.next === 'string' ? normalizeSafeNextPath(req.query.next) : '';
+  const notice = String(req.query?.notice || '');
+  if (next) params.set('next', next);
+  if (notice === 'password-change-required') params.set('notice', 'password-change-required');
+  const qs = params.toString();
+  return '/admin/login' + (qs ? `?${qs}` : '');
+}
+
+async function handleAdminLoginRoute(req, res) {
+  const token = getAdminCookieToken(req);
+  if (!token) {
+    return serveAdminLogin(req, res);
+  }
+
+  const resolved = await resolvePageAdmin(req);
+  if (resolved.status !== 'authenticated') {
+    clearAdminAuthCookie(req, res);
+    return serveAdminLogin(req, res);
+  }
+
+  const admin = resolved.admin;
+  const requestedNext = typeof req.query?.next === 'string' ? req.query.next : '';
+  const safeNext = normalizeSafeNextPath(requestedNext);
+  const permittedNext = safeNext && isAdminDestinationAuthorized(admin, safeNext) ? safeNext : '';
+
+  if (admin.must_change_password) {
+    const notice = String(req.query?.notice || '');
+    if (notice === 'password-change-required') {
+      // Already on password-change experience; serve page so existing JS can complete flow.
+      return serveAdminLogin(req, res);
+    }
+    const params = new URLSearchParams({ notice: 'password-change-required' });
+    if (permittedNext) params.set('next', permittedNext);
+    return res.redirect(302, `${ADMIN_LOGIN_PATH}?${params.toString()}`);
+  }
+
+  const destination = permittedNext || getAuthorizedLandingPath(admin);
+  return res.redirect(302, destination);
+}
+
+function protectAdminPage(permission = null) {
+  return async (req, res, next) => {
+    const token = getAdminCookieToken(req);
+    const result = await resolvePageAdmin(req);
+    if (result.status !== 'authenticated') {
+      if (token) clearAdminAuthCookie(req, res);
+      return redirectToAdminLogin(req, res);
+    }
+
+    const admin = result.admin;
+    if (admin.must_change_password) {
+      return redirectToPasswordChange(req, res);
+    }
+
+    if (permission && !can(admin.role, permission)) {
+      return serveAccessDenied(req, res);
+    }
+
+    req.admin = admin;
+    return next();
+  };
+}
+
+function serveAdminView(viewFile) {
+  return (_req, res) => {
+    res.sendFile(path.join(__dirname, '../../views/admin', viewFile));
+  };
+}
+
+function adminPageRoute(routerInstance, routePath, permission, viewFile) {
+  routerInstance.get(routePath, protectAdminPage(permission), serveAdminView(viewFile));
+}
+
+// Normalize trailing slashes for admin routes (preserve query string).
+router.use('/admin', (req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const p = req.path || '';
+  const original = req.originalUrl || '';
+  const hasTrailingSlash = (p.length > 1 && p.endsWith('/')) || (p === '/' && original.startsWith('/admin/'));
+  if (hasTrailingSlash) {
+    const normalizedPath = (p === '/' ? '/admin' : '/admin' + p.replace(/\/+$/, ''));
+    const qsIndex = original.indexOf('?');
+    const qs = qsIndex >= 0 ? original.slice(qsIndex) : '';
+    return res.redirect(302, normalizedPath + qs);
+  }
+  return next();
 });
 
-router.get('/admin/recipes', (_req, res) => {
-  res.sendFile(path.join(__dirname, '../../views/admin/recipes.html'));
+// Public admin auth routes
+// Legacy alias: redirect to canonical login path so Path=/admin session cookie is sent.
+router.get('/adminLogin', (req, res) => {
+  return res.redirect(302, buildAdminLoginRedirectUrl(req));
+});
+// Canonical login route: server-side session detection lives here.
+router.get('/admin/login', (req, res) => handleAdminLoginRoute(req, res));
+
+// Clear cookie and redirect (used by access-denied sign-out flow).
+router.get('/admin/logout', (req, res) => {
+  clearAdminAuthCookie(req, res);
+  res.redirect(302, ADMIN_LOGIN_PATH);
 });
 
-router.get('/admin/comments', (_req, res) => {
-  res.sendFile(path.join(__dirname, '../../views/admin/comments.html'));
+// Protected admin pages
+router.get('/admin', protectAdminPage(null), serveAdminView('dashboard.html'));
+router.get('/admin/dashboard', protectAdminPage(null), serveAdminView('dashboard.html'));
+router.get('/admin/overview', protectAdminPage(null), serveAdminView('dashboard.html'));
+
+adminPageRoute(router, '/admin/articles', 'content:read:own', 'articles.html');
+adminPageRoute(router, '/admin/article-editor', 'content:read:own', 'article-editor.html');
+
+adminPageRoute(router, '/admin/media', 'media:manage', 'media.html');
+adminPageRoute(router, '/admin/media/create', 'media:manage', 'media.html');
+
+adminPageRoute(router, '/admin/contributors', 'contributor:manage', 'contributors.html');
+adminPageRoute(router, '/admin/contributors/create', 'contributor:manage', 'contributors.html');
+
+adminPageRoute(router, '/admin/topics', 'taxonomy:manage', 'topics.html');
+adminPageRoute(router, '/admin/topics/create', 'taxonomy:manage', 'topics.html');
+
+adminPageRoute(router, '/admin/tags', 'taxonomy:manage', 'tags.html');
+adminPageRoute(router, '/admin/tags/create', 'taxonomy:manage', 'tags.html');
+
+adminPageRoute(router, '/admin/collections', 'collection:manage', 'collections.html');
+adminPageRoute(router, '/admin/collections/create', 'collection:manage', 'collections.html');
+
+adminPageRoute(router, '/admin/recipes', 'content:review', 'recipes.html');
+adminPageRoute(router, '/admin/moderation', 'content:review', 'moderation.html');
+adminPageRoute(router, '/admin/comments', 'content:review', 'comments.html');
+adminPageRoute(router, '/admin/contacts', 'content:review', 'contacts.html');
+adminPageRoute(router, '/admin/contacts/create', 'content:review', 'contacts.html');
+
+adminPageRoute(router, '/admin/users', 'user:manage', 'users.html');
+adminPageRoute(router, '/admin/audit', 'audit:read', 'audit.html');
+adminPageRoute(router, '/admin/settings', 'settings:manage', 'settings.html');
+
+// Deny-by-default for unknown /admin/* paths (never fall through to static).
+router.use('/admin', async (req, res) => {
+  const token = getAdminCookieToken(req);
+  const result = await resolvePageAdmin(req);
+  if (result.status !== 'authenticated') {
+    if (token) clearAdminAuthCookie(req, res);
+    return redirectToAdminLogin(req, res);
+  }
+  if (result.admin.must_change_password) {
+    return redirectToPasswordChange(req, res);
+  }
+  return serveAccessDenied(req, res);
 });
 
-router.get('/admin/contacts', (_req, res) => {
-  res.sendFile(path.join(__dirname, '../../views/admin/contacts.html'));
+function buildArticleSeoHtml({ article, req }) {
+  const canonicalUrl = getCanonicalUrl(req);
+  const title = normalizeStr(article?.seo?.title, article?.title || 'Article');
+  const description = normalizeStr(
+    article?.seo?.description,
+    article?.dek || article?.excerpt || metaTags?.articles?.description || 'Stories behind what we eat.'
+  );
+  const image = safeImage(
+    article?.seo?.social_image_url || article?.hero_image?.url || metaTags?.articles?.image
+  );
+  const canonical = normalizeStr(article?.seo?.canonical_url, canonicalUrl);
+
+  const seoHtml = `
+    ${buildTitleHtml(title)}
+    <meta name="google-adsense-account" content="${sanitizeMeta(ADSENSE_META.content)}" />
+    ${buildDescriptionHtml(description)}
+    ${buildCanonicalLinkHtml(canonical)}
+    ${buildRobotsMetaHtml()}
+    ${buildOpenGraphHtml({
+      title,
+      description,
+      image,
+      url: canonical,
+      siteName: 'FOODWAYS',
+      type: 'article',
+    })}
+    ${buildTwitterCardHtml({
+      title,
+      description,
+      image,
+      card: 'summary_large_image',
+    })}
+    ${jsonLdScript(buildArticleJsonLd(article, req, { title, description, image, canonicalUrl: canonical }))}
+    ${jsonLdScript(buildBreadcrumbJsonLdForArticle(req, article))}
+    ${GA_SCRIPT}
+  `;
+  return seoHtml;
+}
+
+function buildArticleJsonLd(article, req, meta) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: normalizeStr(meta?.title, article?.title || 'Article'),
+    description: normalizeStr(meta?.description, article?.dek || article?.excerpt || ''),
+    image: meta?.image ? [meta.image] : undefined,
+    mainEntityOfPage: meta?.canonicalUrl || getCanonicalUrl(req),
+    datePublished: toIsoDate(article?.published_at) || undefined,
+    dateModified: toIsoDate(article?.updated_at) || toIsoDate(article?.published_at) || undefined,
+    publisher: {
+      '@type': 'Organization',
+      name: 'FOODWAYS',
+    },
+  };
+
+  const authors = Array.isArray(article?.authors)
+    ? article.authors
+        .map((a) => normalizeStr(a?.name, ''))
+        .filter(Boolean)
+        .map((name) => ({ '@type': 'Person', name }))
+    : [];
+  if (authors.length) jsonLd.author = authors;
+
+  return jsonLd;
+}
+
+function buildBreadcrumbJsonLdForArticle(req, article) {
+  const baseUrl = getBaseUrl(req);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${baseUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Journal', item: `${baseUrl}/articles` },
+      { '@type': 'ListItem', position: 3, name: normalizeStr(article?.title, 'Article'), item: getCanonicalUrl(req) },
+    ],
+  };
+}
+
+function servePublicHtmlPage(res, req, fileName, pageKey) {
+  const filePath = path.join(__dirname, '../../public', `${fileName}.html`);
+  return fs.readFile(filePath, 'utf8', (err, data) => {
+    if (err) return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
+    const htmlWithSeo = injectCommonSeoForStaticPage(data, pageKey || fileName, req);
+    return res.send(htmlWithSeo);
+  });
+}
+
+/* =========================
+   PUBLIC ARTICLE ROUTES
+========================= */
+router.get('/articles', (req, res) => {
+  return servePublicHtmlPage(res, req, 'articles', 'articles');
 });
 
-router.get('/admin/settings', (_req, res) => {
-  res.sendFile(path.join(__dirname, '../../views/admin/settings.html'));
+router.get('/articles/:slug', async (req, res) => {
+  const { slug } = req.params;
+  const templatePath = path.join(__dirname, '../../public/article-detail.html');
+  let html;
+  try {
+    html = fs.readFileSync(templatePath, 'utf8');
+  } catch (_e) {
+    return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
+  }
+
+  let article = null;
+  let lookupError = null;
+  try {
+    if (typeof editorialQueries.getArticleBySlug === 'function') {
+      article = await editorialQueries.getArticleBySlug(slug);
+    }
+  } catch (err) {
+    lookupError = err;
+    console.error('Article SEO lookup error:', err);
+  }
+
+  if (!article) {
+    if (!lookupError) {
+      // Lookup succeeded but article not found / not publicly visible.
+      return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
+    }
+    // Lookup failed (e.g. DB unavailable): serve shell; client will show error state.
+    const genericMeta = buildMetaTags({
+      ...(metaTags.articles || metaTags.home),
+      title: 'Article | FOODWAYS',
+      description: (metaTags.articles && metaTags.articles.description) || 'Stories behind what we eat.',
+      image: (metaTags.articles && metaTags.articles.image) || safeImage(),
+    }, req);
+    const page = injectSeoIntoHead(html, `${genericMeta}${GA_SCRIPT}`);
+    return res.status(200).send(page);
+  }
+
+  const seoHtml = buildArticleSeoHtml({ article, req });
+  return res.send(injectSeoIntoHead(html, seoHtml));
 });
 
-router.get('/adminLogin', (_req, res) => {
-  res.sendFile(path.join(__dirname, '../../views/admin/login.html'));
+function buildBreadcrumbJsonLdSimple(req, items) {
+  const baseUrl = getBaseUrl(req);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.url.startsWith('http') ? item.url : `${baseUrl}${item.url}`,
+    })),
+  };
+}
+
+function buildEntitySeoHtml({ title, description, image, canonicalUrl, ogType = 'website', jsonLd = [], req }) {
+  const safeTitle = normalizeStr(title, 'FOODWAYS');
+  const safeDescription = normalizeStr(description, metaTags?.articles?.description || 'Stories behind what we eat.');
+  const imageUrl = safeImage(image);
+  const canonical = normalizeStr(canonicalUrl, getCanonicalUrl(req));
+  const extraJsonLd = (Array.isArray(jsonLd) ? jsonLd : [jsonLd]).filter(Boolean).map((item) => jsonLdScript(item)).join('\n');
+  return `
+    ${buildTitleHtml(safeTitle)}
+    <meta name="google-adsense-account" content="${sanitizeMeta(ADSENSE_META.content)}" />
+    ${buildDescriptionHtml(safeDescription)}
+    ${buildCanonicalLinkHtml(canonical)}
+    ${buildRobotsMetaHtml()}
+    ${buildOpenGraphHtml({ title: safeTitle, description: safeDescription, image: imageUrl, url: canonical, siteName: 'FOODWAYS', type: ogType })}
+    ${buildTwitterCardHtml({ title: safeTitle, description: safeDescription, image: imageUrl, card: 'summary_large_image' })}
+    ${extraJsonLd}
+    ${GA_SCRIPT}
+  `;
+}
+
+async function serveEntityDetailPage({ req, res, slug, templateFile, fetcher, metaBuilder, fallbackMetaKey }) {
+  const templatePath = path.join(__dirname, '../../public', templateFile);
+  let html;
+  try {
+    html = fs.readFileSync(templatePath, 'utf8');
+  } catch (_e) {
+    return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
+  }
+
+  let entity = null;
+  let lookupError = null;
+  try {
+    if (typeof fetcher === 'function') entity = await fetcher(slug);
+  } catch (err) {
+    lookupError = err;
+    console.error(`${templateFile} SEO lookup error:`, err);
+  }
+
+  if (!entity) {
+    if (!lookupError) {
+      return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
+    }
+    const fallback = metaTags[fallbackMetaKey] || metaTags.articles || metaTags.home;
+    const genericMeta = buildMetaTags({
+      ...fallback,
+      title: fallback?.title || 'FOODWAYS',
+      description: fallback?.description || 'Stories behind what we eat.',
+      image: fallback?.image || safeImage(),
+    }, req);
+    return res.status(200).send(injectSeoIntoHead(html, `${genericMeta}${GA_SCRIPT}`));
+  }
+
+  const seoHtml = metaBuilder(entity, req);
+  return res.send(injectSeoIntoHead(html, seoHtml));
+}
+
+router.get('/topics/:slug', async (req, res) => {
+  const { slug } = req.params;
+  return serveEntityDetailPage({
+    req, res, slug,
+    templateFile: 'topic.html',
+    fetcher: (s) => editorialQueries.getTopicBySlug(s),
+    fallbackMetaKey: 'topic',
+    metaBuilder: (topic, request) => {
+      const title = normalizeStr(topic?.seo?.title, topic?.name || 'Topic');
+      const description = normalizeStr(topic?.seo?.description, topic?.description || metaTags?.topic?.description || '');
+      const image = safeImage(topic?.seo?.social_image_url || topic?.cover_image?.url || metaTags?.topic?.image);
+      const canonicalUrl = normalizeStr(topic?.seo?.canonical_url, getCanonicalUrl(request));
+      const jsonLd = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: topic?.name || 'Topic',
+          description,
+          url: canonicalUrl,
+          image: image ? [image] : undefined,
+        },
+        buildBreadcrumbJsonLdSimple(request, [
+          { name: 'Home', url: '/' },
+          { name: 'Journal', url: '/articles' },
+          { name: topic?.name || 'Topic', url: getCanonicalUrl(request).replace(getBaseUrl(request), '') || `/topics/${slug}` },
+        ]),
+      ];
+      return buildEntitySeoHtml({ title, description, image, canonicalUrl, ogType: 'website', jsonLd, req: request });
+    },
+  });
+});
+
+router.get('/contributors/:slug', async (req, res) => {
+  const { slug } = req.params;
+  return serveEntityDetailPage({
+    req, res, slug,
+    templateFile: 'contributor.html',
+    fetcher: (s) => editorialQueries.getContributorBySlug(s),
+    fallbackMetaKey: 'contributor',
+    metaBuilder: (contributor, request) => {
+      const name = normalizeStr(contributor?.name, 'Contributor');
+      const description = normalizeStr(contributor?.bio, `Stories and contributions by ${name} on FOODWAYS.`);
+      const image = safeImage(contributor?.portrait?.url || metaTags?.contributor?.image);
+      const canonicalUrl = getCanonicalUrl(request);
+      const sameAs = (Array.isArray(contributor?.social_links) ? contributor.social_links : [])
+        .map((l) => l?.url).filter(Boolean);
+      const jsonLd = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'ProfilePage',
+          name,
+          description,
+          url: canonicalUrl,
+          mainEntity: {
+            '@type': 'Person',
+            name,
+            description: contributor?.bio || undefined,
+            image: image ? [image] : undefined,
+            sameAs: sameAs.length ? sameAs : undefined,
+          },
+        },
+        buildBreadcrumbJsonLdSimple(request, [
+          { name: 'Home', url: '/' },
+          { name: 'Journal', url: '/articles' },
+          { name, url: getCanonicalUrl(request).replace(getBaseUrl(request), '') || `/contributors/${slug}` },
+        ]),
+      ];
+      return buildEntitySeoHtml({ title: name, description, image, canonicalUrl, ogType: 'profile', jsonLd, req: request });
+    },
+  });
+});
+
+router.get('/collections/:slug', async (req, res) => {
+  const { slug } = req.params;
+  return serveEntityDetailPage({
+    req, res, slug,
+    templateFile: 'collection.html',
+    fetcher: (s) => editorialQueries.getCollectionBySlug(s),
+    fallbackMetaKey: 'collection',
+    metaBuilder: (collection, request) => {
+      const title = normalizeStr(collection?.seo?.title, collection?.name || 'Collection');
+      const description = normalizeStr(collection?.seo?.description, collection?.description || metaTags?.collection?.description || '');
+      const image = safeImage(collection?.seo?.social_image_url || collection?.cover_image?.url || metaTags?.collection?.image);
+      const canonicalUrl = normalizeStr(collection?.seo?.canonical_url, getCanonicalUrl(request));
+      const jsonLd = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: collection?.name || 'Collection',
+          description,
+          url: canonicalUrl,
+          image: image ? [image] : undefined,
+          datePublished: toIsoDate(collection?.published_at) || undefined,
+        },
+        buildBreadcrumbJsonLdSimple(request, [
+          { name: 'Home', url: '/' },
+          { name: 'Journal', url: '/articles' },
+          { name: collection?.name || 'Collection', url: getCanonicalUrl(request).replace(getBaseUrl(request), '') || `/collections/${slug}` },
+        ]),
+      ];
+      return buildEntitySeoHtml({ title, description, image, canonicalUrl, ogType: 'website', jsonLd, req: request });
+    },
+  });
+});
+
+/* =========================
+   DISCOVER / DIRECTORY ROUTES
+========================= */
+function buildDirectorySeoHtml(pageKey, req, title, crumbName, path) {
+  const meta = metaTags[pageKey] || metaTags.home;
+  const canonicalUrl = `${getBaseUrl(req)}${path}`;
+  const jsonLd = [
+    buildPageJsonLd('WebPage', req, meta),
+    buildBreadcrumbJsonLdSimple(req, [
+      { name: 'Home', url: '/' },
+      { name: crumbName, url: path },
+    ]),
+  ];
+  const extraJsonLd = jsonLd.map((item) => jsonLdScript(item)).join('\n');
+  const seoHtml = buildMetaTags({ ...meta, ogType: 'website', twitterCard: 'summary_large_image' }, req);
+  return `${seoHtml}${extraJsonLd}`;
+}
+
+router.get('/discover', (req, res) => {
+  const html = fs.readFileSync(path.join(__dirname, '../../public/discover.html'), 'utf8');
+  return res.send(injectSeoIntoHead(html, buildDirectorySeoHtml('discover', req, 'Discover', 'Discover', '/discover')));
+});
+
+router.get('/topics', (req, res) => {
+  const html = fs.readFileSync(path.join(__dirname, '../../public/topics.html'), 'utf8');
+  return res.send(injectSeoIntoHead(html, buildDirectorySeoHtml('topics', req, 'Topics', 'Topics', '/topics')));
+});
+
+router.get('/contributors', (req, res) => {
+  const html = fs.readFileSync(path.join(__dirname, '../../public/contributors.html'), 'utf8');
+  return res.send(injectSeoIntoHead(html, buildDirectorySeoHtml('contributors', req, 'Contributors', 'Contributors', '/contributors')));
+});
+
+router.get('/collections', (req, res) => {
+  const html = fs.readFileSync(path.join(__dirname, '../../public/collections.html'), 'utf8');
+  return res.send(injectSeoIntoHead(html, buildDirectorySeoHtml('collections', req, 'Collections', 'Collections', '/collections')));
 });
 
 /* =========================
    RECIPE SLUG ROUTE
 ========================= */
+function buildRecipeDetailHtml(recipe, req) {
+  const templatePath = path.join(__dirname, '../../public/recipe-detail.html');
+  let html = fs.readFileSync(templatePath, 'utf8');
+  const seoHtml = buildRecipeSeoHtml({ recipe, req });
+  html = injectSeoIntoHead(html, seoHtml);
+  html = html.replace('</body>', `<script src="/js/id.js">\n</script></body>`);
+  return html;
+}
+
+function recipeCanonicalSlug(recipe) {
+  const explicit = String(recipe?.slug || '').trim().toLowerCase();
+  if (explicit) return explicit;
+  return toSlugForUrl(recipe?.name || '');
+}
+
+function isPublicRecipeRecord(recipe) {
+  const status = String(recipe?.status || '').toLowerCase();
+  return !status || status === 'published';
+}
+
 router.get('/recipes/:category/:recipeSlug', async (req, res) => {
   const { category, recipeSlug } = req.params;
-
   try {
-    const recipe = await storage.getRecipe(category, recipeSlug);
-
+    let recipe = await storage.getRecipe(category, recipeSlug);
     if (!recipe) {
+      // Compatibility fallback: category may have been normalized; resolve by slug.
+      recipe = await storage.getRecipeBySlug(recipeSlug);
+    }
+    if (!recipe || !isPublicRecipeRecord(recipe)) {
       return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
     }
 
-    const templatePath = path.join(__dirname, '../../public/recipe-detail.html');
-    let html = fs.readFileSync(templatePath, 'utf8');
+    const canonicalSlug = recipeCanonicalSlug(recipe);
+    if (canonicalSlug) {
+      const target = `/recipes/${encodeURIComponent(canonicalSlug)}`;
+      // Legacy category URL -> canonical URL (301). Avoid loop by only redirecting category route.
+      return res.redirect(301, target);
+    }
 
-    const seoHtml = buildRecipeSeoHtml({ recipe, req });
-    html = injectSeoIntoHead(html, seoHtml);
-
-    // Preserve existing behavior: RECIPE_ID in the frontend.
-    html = html.replace(
-      '</body>',
-      `<script src="/js/id.js">
-</script></body>`
-    );
-
-    res.send(html);
+    return res.send(buildRecipeDetailHtml(recipe, req));
   } catch (err) {
     console.error('Recipe page error:', err);
+    return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
+  }
+});
+
+// Canonical recipe route (Phase 6C): /recipes/:slug
+router.get('/recipes/:slug', async (req, res, next) => {
+  const { slug } = req.params;
+  // Avoid catching paths that are actually handled elsewhere.
+  if (!slug) return next();
+  try {
+    const recipe = await storage.getRecipeBySlug(slug);
+    if (!recipe || !isPublicRecipeRecord(recipe)) {
+      return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
+    }
+    return res.send(buildRecipeDetailHtml(recipe, req));
+  } catch (err) {
+    console.error('Recipe canonical page error:', err);
     return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
   }
 });
