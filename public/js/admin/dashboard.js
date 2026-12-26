@@ -27,11 +27,11 @@
     const api = window.adminApi;
     const [pendingRecipes, approvedRecipes, pendingComments, approvedComments, contacts] =
       await Promise.all([
-        api.apiCall("/unapproved-recipes"),
-        api.apiCall("/approved-recipes"),
-        api.apiCall("/comments-pending"),
-        api.apiCall("/comments-approved"),
-        api.apiCall("/contacts"),
+        api.apiCall("/admin/unapproved-recipes"),
+        api.apiCall("/admin/approved-recipes"),
+        api.apiCall("/admin/comments-pending"),
+        api.apiCall("/admin/comments-approved"),
+        api.apiCall("/admin/contacts"),
       ]);
 
     const pendingRecipeCount = Array.isArray(pendingRecipes)

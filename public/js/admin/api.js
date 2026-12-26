@@ -1,20 +1,28 @@
 (function () {
-  function getAuthHeaders() {
+  const escapeHtml = (value) => String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+
+  function getAuthHeaders(isFormData = false) {
     const token = localStorage.getItem("adminToken");
     return {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
   }
 
   async function apiCall(endpoint, method = "GET", body = null) {
+    const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
     const options = {
       method,
-      headers: getAuthHeaders(),
+      headers: getAuthHeaders(isFormData),
     };
 
     if (body !== null && body !== undefined) {
-      options.body = JSON.stringify(body);
+      options.body = isFormData ? body : JSON.stringify(body);
     }
 
     const response = await fetch(`${window.API_BASE_URL}${endpoint}`, options);
@@ -24,12 +32,23 @@
       ? await response.json().catch(() => null)
       : await response.text().catch(() => null);
 
+    if (response.status === 401) {
+      localStorage.removeItem("adminToken");
+      if (window.location.pathname.startsWith("/admin")) {
+        window.location.href = "/adminLogin";
+      }
+    }
+
     if (!response.ok) {
       const message =
+        (data && typeof data === "object" && data.error && data.error.message) ||
         (data && typeof data === "object" && data.message) ||
         (typeof data === "string" && data) ||
         `Request failed with status ${response.status}`;
-      throw new Error(message);
+      const error = new Error(message);
+      error.status = response.status;
+      error.code = data?.error?.code;
+      throw error;
     }
 
     return data;
@@ -69,46 +88,23 @@
     if (!container) return;
 
     const toneMap = {
-      success: {
-        classes:
-          "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200",
-      },
-      error: {
-        classes:
-          "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/70 dark:text-rose-200",
-      },
-      warning: {
-        classes:
-          "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-rose-950/70 dark:text-amber-200",
-      },
+      success: { classes: "border-olive bg-olive text-paper" },
+      error: { classes: "border-clay bg-clay text-paper" },
+      warning: { classes: "border-saffron bg-saffron text-ink" },
       info: {
         classes:
-          "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100",
+          "border-ink/20 bg-paper text-ink dark:border-shell/20 dark:bg-night dark:text-shell",
       },
     };
 
     const tone = toneMap[type] || toneMap.info;
 
     const toast = document.createElement("div");
-    toast.className = `pointer-events-auto rounded-2xl border p-4 shadow-lg backdrop-blur ${tone.classes}`;
+    toast.className = `pointer-events-auto border px-4 py-3 shadow-lg ${tone.classes}`;
     toast.innerHTML = `
-      <div class="flex items-start gap-3">
-        <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/5 dark:bg-white/10">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2v6"></path>
-            <path d="M12 16v6"></path>
-            <path d="M4.93 4.93l4.24 4.24"></path>
-            <path d="M14.83 14.83l4.24 4.24"></path>
-            <path d="M2 12h6"></path>
-            <path d="M16 12h6"></path>
-            <path d="M4.93 19.07l4.24-4.24"></path>
-            <path d="M14.83 9.17l4.24-4.24"></path>
-          </svg>
-        </div>
-        <div class="flex-1">
-          <p class="text-sm font-semibold">${message}</p>
-        </div>
-      </div>
+      <p class="font-mono text-[10px] uppercase leading-5 tracking-[0.14em]">
+        ${escapeHtml(message)}
+      </p>
     `;
 
     container.appendChild(toast);
@@ -132,14 +128,15 @@
 
       const backdrop = document.createElement("div");
       backdrop.className =
-        "modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 px-4 py-6 backdrop-blur-sm";
+        "modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 px-4 py-6";
       backdrop.innerHTML = `
-        <div class="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-800">
-          <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">${title}</h3>
-          <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">${message}</p>
+        <div class="w-full max-w-md border border-ink/20 bg-paper p-6 shadow-2xl dark:border-shell/20 dark:bg-night">
+          <p class="fw-kicker">Confirm</p>
+          <h3 class="mt-3 font-display text-3xl font-medium tracking-[-0.02em] text-ink dark:text-shell">${escapeHtml(title)}</h3>
+          <p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65">${escapeHtml(message)}</p>
           <div class="mt-6 flex flex-wrap justify-end gap-3">
-            <button type="button" class="cancel-btn rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-700">${cancelLabel}</button>
-            <button type="button" class="confirm-btn rounded-xl px-4 py-2 text-sm font-medium transition ${confirmClass}">${confirmLabel}</button>
+            <button type="button" class="cancel-btn fw-button-ghost">${escapeHtml(cancelLabel)}</button>
+            <button type="button" class="confirm-btn fw-button">${escapeHtml(confirmLabel)}</button>
           </div>
         </div>
       `;

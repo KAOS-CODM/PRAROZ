@@ -2,205 +2,111 @@
   const state = {
     pending: {},
     approved: {},
+    recipes: [],
     searchQuery: "",
+    statusFilter: "pending",
+    openKeys: new Set(),
+    loading: false,
   };
 
-  function formatTime(value) {
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "Recently added";
-    return date.toLocaleString();
+  const escapeHtml = (value) => String(value ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+
+  const qs = (id) => document.getElementById(id);
+
+  function getGroups() {
+    return window.adminCommentAccordions.groupComments({
+      pending: state.pending,
+      approved: state.approved,
+      recipes: state.recipes,
+      statusFilter: state.statusFilter,
+      query: state.searchQuery,
+      openKeys: state.openKeys,
+    });
   }
 
-  function filterComments(grouped) {
-    const q = (state.searchQuery || "").toLowerCase();
-    if (!q) return grouped;
+  function updateStats(allGroups) {
+    const c = window.adminCommentAccordions.counts(allGroups);
+    const pendingEl = qs("stat-pending-comments");
+    const approvedEl = qs("stat-approved-comments");
+    const totalEl = qs("stat-total-comments");
+    if (pendingEl) pendingEl.textContent = String(c.pending);
+    if (approvedEl) approvedEl.textContent = String(c.approved);
+    if (totalEl) totalEl.textContent = String(c.total);
+  }
 
-    const out = {};
-    for (const [recipeSlug, comments] of Object.entries(grouped || {})) {
-      out[recipeSlug] = (comments || []).filter((c) => {
-        const haystack = `${recipeSlug} ${c.name || ""} ${c.comment || ""}`.toLowerCase();
-        return haystack.includes(q);
-      });
-    }
-    return out;
+  function emptyMessage() {
+    const q = state.searchQuery.trim();
+    if (q) return `No comments match "${q}" for the selected filter.`;
+    if (state.statusFilter === "pending") return "New pending comments will appear here for review.";
+    if (state.statusFilter === "approved") return "Approved comments will appear here.";
+    return "No comments found.";
   }
 
   function renderComments() {
-    const pendingContainer = document.getElementById("pending-comments-container");
-    const approvedContainer = document.getElementById("approved-comments-container");
-    if (!pendingContainer || !approvedContainer) return;
+    // Stats reflect current filter? Better show global counts from all loaded data.
+    const allGroups = window.adminCommentAccordions.groupComments({
+      pending: state.pending,
+      approved: state.approved,
+      recipes: state.recipes,
+      statusFilter: "all",
+      query: "",
+      openKeys: new Set(),
+    });
+    updateStats(allGroups);
 
-    const pendingEntries = Object.entries(filterComments(state.pending)).map(
-      ([recipeSlug, comments]) => ({ recipeSlug, comments })
-    );
-
-    const approvedEntries = Object.entries(filterComments(state.approved)).map(
-      ([recipeSlug, comments]) => ({ recipeSlug, comments })
-    );
-
-    const pendingCount = pendingEntries.reduce(
-      (acc, e) => acc + e.comments.length,
-      0
-    );
-    const approvedCount = approvedEntries.reduce(
-      (acc, e) => acc + e.comments.length,
-      0
-    );
-
-    const pendingTotal = document.getElementById("stat-pending-comments");
-    const approvedTotal = document.getElementById("stat-approved-comments");
-    if (pendingTotal) pendingTotal.textContent = pendingCount;
-    if (approvedTotal) approvedTotal.textContent = approvedCount;
-
-    pendingContainer.innerHTML = pendingEntries.some((e) => e.comments.length)
-      ? `
-        <div class="space-y-6">
-          ${pendingEntries
-            .filter((e) => e.comments.length)
-            .map(
-              ({ recipeSlug, comments }) => `
-            <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-              <div class="mb-4 flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">Recipe</p>
-                  <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">${recipeSlug}</h3>
-                </div>
-                <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">${comments.length} pending</span>
-              </div>
-              <div class="grid gap-4 lg:grid-cols-2">
-                ${comments
-                  .map(
-                    (comment) => `
-                  <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-                    <div class="flex items-start justify-between gap-3">
-                      <div>
-                        <p class="font-semibold text-slate-900 dark:text-slate-100">${comment.name || "Anonymous"}</p>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${formatTime(comment.created_at)}</p>
-                      </div>
-                      <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">Pending</span>
-                    </div>
-                    <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">${comment.comment || "No comment provided."}</p>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                      <button type="button" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-500" data-action="approve" data-id="${comment.id}" data-recipe="${recipeSlug}">Approve</button>
-                      <button type="button" class="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-3 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-900/60 dark:text-rose-300 dark:hover:bg-rose-950/30" data-action="delete" data-id="${comment.id}" data-recipe="${recipeSlug}">Delete</button>
-                    </div>
-                  </article>
-                `
-                  )
-                  .join("")}
-              </div>
-            </section>
-          `
-              )
-              .join("")}
-        </div>
-      `
-      : `
-        <div class="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">No pending comments</h3>
-          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">New feedback will appear here automatically.</p>
-        </div>
-      `;
-
-    approvedContainer.innerHTML = approvedEntries.some((e) => e.comments.length)
-      ? `
-        <div class="space-y-6">
-          ${approvedEntries
-            .filter((e) => e.comments.length)
-            .map(
-              ({ recipeSlug, comments }) => `
-            <section class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-800">
-              <div class="mb-4 flex items-center justify-between">
-                <div>
-                  <p class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-400">Recipe</p>
-                  <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">${recipeSlug}</h3>
-                </div>
-                <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500 dark:text-emerald-300">${comments.length} approved</span>
-              </div>
-              <div class="grid gap-4 lg:grid-cols-2">
-                ${comments
-                  .map(
-                    (comment) => `
-                  <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-                    <div class="flex items-start justify-between gap-3">
-                      <div>
-                        <p class="font-semibold text-slate-900 dark:text-slate-100">${comment.name || "Anonymous"}</p>
-                        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${formatTime(comment.created_at)}</p>
-                      </div>
-                      <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500 dark:text-emerald-300">Approved</span>
-                    </div>
-                    <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">${comment.comment || "No comment provided."}</p>
-                    <div class="mt-4 flex flex-wrap gap-2">
-                      <button type="button" class="inline-flex items-center gap-2 rounded-xl border border-amber-200 px-3 py-2 text-sm font-medium text-amber-700 transition hover:bg-amber-50 dark:border-amber-900 dark:text-amber-300" data-action="disapprove" data-id="${comment.id}" data-recipe="${recipeSlug}">Disapprove</button>
-                      <button type="button" class="inline-flex items-center gap-2 rounded-xl border border-rose-200 px-3 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950" data-action="delete" data-id="${comment.id}" data-recipe="${recipeSlug}">Delete</button>
-                    </div>
-                  </article>
-                `
-                  )
-                  .join("")}
-              </div>
-            </section>
-          `
-              )
-              .join("")}
-        </div>
-      `
-      : `
-        <div class="rounded-3xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <h3 class="text-lg font-semibold text-slate-900 dark:text-slate-100">No approved comments</h3>
-          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Approved feedback will be shown here.</p>
-        </div>
-      `;
-
-    pendingContainer
-      .querySelectorAll("[data-action]")
-      .forEach((btn) => {
-        btn.addEventListener("click", () =>
-          handleCommentAction(
-            btn.dataset.action,
-            btn.dataset.id,
-            btn.dataset.recipe,
-            "pending"
-          )
-        );
-      });
-
-    approvedContainer
-      .querySelectorAll("[data-action]")
-      .forEach((btn) => {
-        btn.addEventListener("click", () =>
-          handleCommentAction(
-            btn.dataset.action,
-            btn.dataset.id,
-            btn.dataset.recipe,
-            "approved"
-          )
-        );
-      });
+    const groups = getGroups();
+    const container = qs("comments-accordion-container");
+    if (!container) return;
+    container.innerHTML = window.adminCommentAccordions.render(groups, {
+      statusFilter: state.statusFilter,
+      emptyMessage: emptyMessage(),
+    });
+    window.adminCommentAccordions.bind(container, {
+      onToggle: (key) => {
+        if (!key) return;
+        if (state.openKeys.has(key)) state.openKeys.delete(key);
+        else state.openKeys.add(key);
+        renderComments();
+      },
+      onAction: handleCommentAction,
+    });
   }
 
-  async function handleCommentAction(action, id, recipeSlug) {
+  function setStatusFilter(filter) {
+    state.statusFilter = filter;
+    document.querySelectorAll("[data-comment-filter]").forEach((btn) => {
+      const active = btn.getAttribute("data-comment-filter") === filter;
+      btn.setAttribute("aria-pressed", String(active));
+      btn.className = active
+        ? "fw-button px-3 py-2 text-[10px]"
+        : "fw-button-ghost px-3 py-2 text-[10px]";
+      btn.style.padding = "0.45rem 0.7rem";
+      btn.style.fontSize = "10px";
+      btn.style.lineHeight = "1.2";
+    });
+    renderComments();
+  }
+
+  async function handleCommentAction({ action, id, recipeSlug, button }) {
+    if (!id || !recipeSlug) {
+      window.adminApi.showToast("Missing comment information.", "error");
+      return;
+    }
     const confirmed = await window.adminApi.confirmModal({
       title:
-        action === "approve"
-          ? "Approve comment"
-          : action === "disapprove"
-            ? "Disapprove comment"
-            : "Delete comment",
+        action === "approve" ? "Approve comment" :
+        action === "disapprove" ? "Move comment to pending" : "Delete comment",
       message:
-        action === "approve"
-          ? "Approve this comment?"
-          : action === "disapprove"
-            ? "Move this comment back to pending?"
-            : "Delete this comment permanently?",
-      confirmLabel: action === "delete" ? "Delete" : action === "approve" ? "Approve" : "Disapprove",
-      confirmClass:
-        action === "delete"
-          ? "bg-rose-600 text-white hover:bg-rose-500"
-          : "bg-emerald-600 text-white hover:bg-emerald-500",
+        action === "approve" ? `Approve this comment on "${recipeSlug}"?` :
+        action === "disapprove" ? `Move this comment on "${recipeSlug}" back to pending?` :
+        `Delete this comment on "${recipeSlug}" permanently? This cannot be undone.`,
+      confirmLabel: action === "delete" ? "Delete" : action === "approve" ? "Approve" : "Move to pending",
+      confirmClass: action === "delete" ? "bg-clay text-paper dark:bg-saffron dark:text-night" : "bg-olive text-paper dark:bg-saffron dark:text-night",
     });
-
     if (!confirmed) return;
+    if (button) button.disabled = true;
 
     try {
       if (action === "approve") {
@@ -210,36 +116,54 @@
       } else {
         await window.adminApi.apiCall("/delete-comment", "POST", { id, recipeSlug });
       }
-
       window.adminApi.showToast("Comment updated", "success");
-      fetchComments();
+      await fetchComments();
     } catch (error) {
       window.adminApi.showToast(error.message || "Unable to update comment", "error");
+      if (button) button.disabled = false;
     }
   }
 
   async function fetchComments() {
+    const container = qs("comments-accordion-container");
+    if (container) container.innerHTML = '<p class="fw-meta py-6">Loading comments...</p>';
     try {
-      const [pending, approved] = await Promise.all([
+      const [pending, approved, approvedRecipes, unapprovedRecipes] = await Promise.all([
         window.adminApi.apiCall("/comments-pending"),
         window.adminApi.apiCall("/comments-approved"),
+        window.adminApi.apiCall("/approved-recipes").catch(() => []),
+        window.adminApi.apiCall("/unapproved-recipes").catch(() => []),
       ]);
-
-      state.pending = pending || {};
-      state.approved = approved || {};
+      state.pending = pending && typeof pending === "object" ? pending : {};
+      state.approved = approved && typeof approved === "object" ? approved : {};
+      const a = Array.isArray(approvedRecipes) ? approvedRecipes : [];
+      const u = Array.isArray(unapprovedRecipes) ? unapprovedRecipes : [];
+      state.recipes = [...a, ...u];
       renderComments();
     } catch (error) {
-      window.adminApi.showToast(error.message || "Unable to load comments", "error");
+      const msg = error.message || "Unable to load comments";
+      if (container) container.innerHTML = `<p class="text-sm text-clay">${escapeHtml(msg)}</p>`;
+      window.adminApi.showToast(msg, "error");
     }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const search = qs("comments-search");
+    if (search) search.addEventListener("input", () => { state.searchQuery = search.value; renderComments(); });
     document.addEventListener("admin:search", (event) => {
       state.searchQuery = event.detail || "";
+      if (search) search.value = state.searchQuery;
       renderComments();
     });
 
+    document.querySelectorAll("[data-comment-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => setStatusFilter(btn.getAttribute("data-comment-filter") || "pending"));
+    });
+
+    const refresh = qs("refresh-comments");
+    if (refresh) refresh.addEventListener("click", fetchComments);
+
+    setStatusFilter("pending");
     fetchComments();
   });
 })();
-
