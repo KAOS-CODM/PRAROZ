@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="fw-title fw-subtitle">
+  <title id="fw-title">FOODWAYS</title>
+  <desc id="fw-subtitle">Foodways Independent Food Journal Favicon</desc>
+  <style>
+    .mark { fill: #A64B2A; stroke: #191713; stroke-width: 4; }
+    .circle { fill: #F6F1E8; stroke: #191713; stroke-width: 4; }
+  </style>
+  <circle class="circle" cx="128" cy="128" r="112"/>
+  <path class="mark" d="M128 64 L128 48 M128 64 L128 80 M128 64 L104 72 M128 64 L152 72"/>
+  <polygon points="128,100 116,124 140,124" class="mark"/>
+  <path d="M128 140 C116 152 104 152 128 164 C152 152 140 152 128 140 Z" fill="#F6F1E8"/>
+</svg>
