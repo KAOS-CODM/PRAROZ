@@ -1,0 +1,24 @@
+{
+  "watch": [
+    "server.js",
+    "database.js",
+    "metatags.js",
+    "models",
+    "routes",
+    "services",
+    "package.json"
+  ],
+  "ext": "js,cjs,mjs,json",
+  "ignore": [
+    "data/**",
+    "uploads/**",
+    "tests/**",
+    "tmp/**",
+    "*.test.js",
+    "*.log",
+    "node_modules/**",
+    ".git/**"
+  ],
+  "signal": "SIGTERM",
+  "delay": "250"
+}

@@ -1,14 +1,14 @@
 module.exports = {
   index: {
-    title: "Homemade Recipes | Easy Nigerian & International Recipes",
+    title: "FOODWAYS | An Independent Food Journal",
     description:
-      "Discover delicious homemade recipes including Nigerian dishes, desserts, pasta, pizza, burgers, salads and more. Cook with confidence using easy step-by-step recipes from Praroz.",
+      "Stories behind what we eat. FOODWAYS is a global food journal covering food history, culinary cultures, ingredients, people, food systems and recipes, with Nigeria at the centre of its attention.",
     image: "https://praroz.onrender.com/images/thumbnail/og.webp",
   },
 
   explore: {
-      title: "Explore Recipes | Homemade Meals & Cooking Inspiration",
-      description: "Browse all homemade recipes on Praroz. Discover Nigerian favorites, desserts, pasta, pizza, burgers, salads, appetizers, and more.",
+      title: "Explore | FOODWAYS",
+      description: "Discover food stories and recipes from FOODWAYS. Browse journal features, essays and guides alongside the recipe archive.",
       image: "https://praroz.onrender.com/images/thumbnail/og.webp"
   },
   
@@ -61,38 +61,87 @@ module.exports = {
     image: "https://praroz.onrender.com/images/thumbnail/og.webp",
   },
 
-  about: {
-    title: "About Praroz | Homemade Recipes for Every Kitchen",
+  articles: {
+    title: "The Journal | FOODWAYS",
     description:
-      "Learn more about Praroz, our passion for homemade cooking and our mission to make delicious recipes simple and accessible for everyone.",
+      "Stories behind what we eat. Essays, guides, profiles and food reporting from FOODWAYS, an independent food journal.",
+    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+  },
+
+  topic: {
+    title: "Topic | FOODWAYS",
+    description: "Explore stories by topic from FOODWAYS, an independent food journal.",
+    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+  },
+
+  contributor: {
+    title: "Contributor | FOODWAYS",
+    description: "Meet the contributors behind FOODWAYS, an independent food journal.",
+    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+  },
+
+  collection: {
+    title: "Collection | FOODWAYS",
+    description: "Curated collections of stories from FOODWAYS, an independent food journal.",
+    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+  },
+
+  discover: {
+    title: "Discover | FOODWAYS",
+    description: "Discover topics, contributors and curated collections from FOODWAYS, an independent food journal.",
+    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+  },
+
+  topics: {
+    title: "Topics | FOODWAYS",
+    description: "Browse topics from FOODWAYS and explore stories by subject, place and food culture.",
+    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+  },
+
+  contributors: {
+    title: "Contributors | FOODWAYS",
+    description: "Meet the writers, cooks and voices contributing to FOODWAYS, an independent food journal.",
+    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+  },
+
+  collections: {
+    title: "Collections | FOODWAYS",
+    description: "Browse curated collections of stories from FOODWAYS, an independent food journal.",
+    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+  },
+
+  about: {
+    title: "About FOODWAYS | Homemade Recipes for Every Kitchen",
+    description:
+      "Learn more about FOODWAYS, our passion for homemade cooking and our mission to make delicious recipes simple and accessible for everyone.",
     image: "https://praroz.onrender.com/images/thumbnail/og.webp",
   },
 
   contact: {
-    title: "Contact Praroz | Get in Touch",
+    title: "Contact FOODWAYS | Get in Touch",
     description:
-      "Have questions, suggestions or recipe ideas? Contact the Praroz team and we'd love to hear from you.",
+      "Have questions, suggestions or recipe ideas? Contact the FOODWAYS team and we'd love to hear from you.",
     image: "https://praroz.onrender.com/images/thumbnail/og.webp",
   },
 
   submit: {
     title: "Submit Your Recipe | Share Homemade Recipes",
     description:
-      "Share your favorite homemade recipes with the Praroz community. Submit your recipe and inspire food lovers around the world.",
+      "Share your favorite homemade recipes with the FOODWAYS community. Submit your recipe and inspire food lovers around the world.",
     image: "https://praroz.onrender.com/images/thumbnail/og.webp",
   },
 
   terms: {
-    title: "Terms & Conditions | Praroz",
+    title: "Terms & Conditions | FOODWAYS",
     description:
-      "Read the Terms and Conditions governing the use of the Praroz website and services.",
+      "Read the Terms and Conditions governing the use of the FOODWAYS website and services.",
     image: "https://praroz.onrender.com/images/thumbnail/og.webp",
   },
 
   privacy: {
-    title: "Privacy Policy | Praroz",
+    title: "Privacy Policy | FOODWAYS",
     description:
-      "Learn how Praroz collects, uses and protects your personal information through our Privacy Policy.",
+      "Learn how FOODWAYS collects, uses and protects your personal information through our Privacy Policy.",
     image: "https://praroz.onrender.com/images/thumbnail/og.webp",
   },
 

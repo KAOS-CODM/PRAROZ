@@ -1,13 +1,16 @@
 const express = require("express");
 const path = require("path");
-const { requireAdmin, adminValidateRoute } = require("../services/auth");
+const { requireAdmin, requirePermission, adminValidateRoute } = require("../services/auth");
+const { can } = require("../services/editorial/permissions");
+const auditService = require("../services/editorial/auditService");
 const storage = require("../services/storage");
 
 const router = express.Router();
+const requireContentReview = requirePermission("content:review");
 
 router.post("/validate-admin", express.json(), adminValidateRoute);
 
-router.get("/approved-recipes", requireAdmin, async (_req, res) => {
+router.get("/approved-recipes", requireContentReview, async (_req, res) => {
     try {
         const results = await storage.getRecipes({
             filter: {},
@@ -21,7 +24,7 @@ router.get("/approved-recipes", requireAdmin, async (_req, res) => {
     }
 });
 
-router.get("/unapproved-recipes", requireAdmin, async (_req, res) => {
+router.get("/unapproved-recipes", requireContentReview, async (_req, res) => {
     try {
         const submissions = await storage.getSubmissions();
         res.json(submissions);
@@ -32,12 +35,18 @@ router.get("/unapproved-recipes", requireAdmin, async (_req, res) => {
 });
 
 router.get("/admin.html", (_req, res) => {
-    res.sendFile(path.join(__dirname, "../../public/admin.html"));
+    return res.redirect(302, "/admin");
 });
 
-router.post("/approve-recipe", requireAdmin, express.json(), async (req, res) => {
+router.post("/approve-recipe", requireContentReview, express.json(), async (req, res) => {
     try {
-        const { id } = req.body;
+        const { id } = req.body || {};
+        const requestedStatus = String(req.body?.status || "published").trim().toLowerCase();
+        const targetStatus = requestedStatus === "draft" ? "draft" : "published";
+
+        if (!id) {
+            return res.status(400).json({ message: "Recipe id is required." });
+        }
 
         const recipe = await storage.getSubmission(id);
 
@@ -47,11 +56,27 @@ router.post("/approve-recipe", requireAdmin, express.json(), async (req, res) =>
             });
         }
 
-        await storage.createRecipe(recipe);
+        const recipeToCreate = {
+            ...recipe,
+            status: targetStatus,
+        };
+
+        await storage.createRecipe(recipeToCreate);
         await storage.deleteSubmission(id);
 
+        await auditService.recordAudit({
+            actor: req.admin,
+            action: targetStatus === "published" ? "recipe_submission.approved_published" : "recipe_submission.approved_draft",
+            entity_type: "recipe_submission",
+            entity_id: id,
+            metadata: { target_status: targetStatus, name: recipe?.name || "" },
+        }).catch(() => {});
+
         res.json({
-            message: "Recipe approved successfully!",
+            message: targetStatus === "published"
+                ? "Recipe approved and published successfully!"
+                : "Recipe approved as draft successfully!",
+            status: targetStatus,
         });
 
     } catch (err) {
@@ -62,7 +87,7 @@ router.post("/approve-recipe", requireAdmin, express.json(), async (req, res) =>
     }
 });
 
-router.post("/disapprove-recipe", requireAdmin, express.json(), async (req, res) => {
+router.post("/disapprove-recipe", requireContentReview, express.json(), async (req, res) => {
     try {
         const { id } = req.body;
 
@@ -96,36 +121,64 @@ router.post("/disapprove-recipe", requireAdmin, express.json(), async (req, res)
 
 router.post("/delete-recipe", requireAdmin, express.json(), async (req, res) => {
     try {
-        const { id, type } = req.body;
-
-       /* if (type === "approved") {
-            await storage.deleteRecipe(id);
-        } else {
-            await storage.deleteSubmission(id);
+        if (!can(req.admin?.role, "content:delete")) {
+            return res.status(403).json({ message: "Forbidden" });
         }
 
-        res.json({
-            message: "Recipe deleted successfully",
-        });*/
+        const id = typeof req.body?.id === "string" ? req.body.id.trim() : "";
+        const type = req.body?.type;
+
+        if (!id) {
+            return res.status(400).json({ message: "Recipe id is required." });
+        }
+
         if (!["approved", "submission"].includes(type)) {
-            return res.status(400).json({
-                message:"Invalid type"
-            });
-
+            return res.status(400).json({ message: "Invalid deletion type." });
         }
-        
-        res.json({
-            message: "Recipe deleted successfully",
-        });
-    }catch (err) {
+
+        if (type === "approved") {
+            const recipesResult = await storage.getRecipes({ filter: {}, page: 1, limit: 1000 });
+            const existing = (recipesResult.recipes || []).find((r) => String(r.id) === String(id));
+            if (!existing) {
+                return res.status(404).json({ message: "Approved recipe not found." });
+            }
+
+            const result = await storage.deleteRecipe(id);
+            if (result && typeof result.deletedCount === "number" && result.deletedCount < 1) {
+                return res.status(404).json({ message: "Approved recipe not found." });
+            }
+        } else {
+            const existing = await storage.getSubmission(id);
+            if (!existing) {
+                return res.status(404).json({ message: "Pending submission not found." });
+            }
+
+            const result = await storage.deleteSubmission(id);
+            if (result && typeof result.deletedCount === "number" && result.deletedCount < 1) {
+                return res.status(404).json({ message: "Pending submission not found." });
+            }
+        }
+
+        try {
+            await auditService.recordAudit({
+                actor: req.admin,
+                action: "recipe.deleted",
+                entity_type: "recipe",
+                entity_id: id,
+                metadata: { type },
+            });
+        } catch (auditError) {
+            console.error("Recipe delete audit failed:", auditError.message);
+        }
+
+        return res.json({ message: "Recipe deleted successfully." });
+    } catch (err) {
         console.error(err);
-        res.status(500).json({
-            message: "Error deleting recipe",
-        });
+        return res.status(500).json({ message: "Error deleting recipe." });
     }
 });
 
-router.get("/contacts", requireAdmin, async (_req, res) => {
+router.get("/contacts", requireContentReview, async (_req, res) => {
 
     try {
 
@@ -145,7 +198,7 @@ router.get("/contacts", requireAdmin, async (_req, res) => {
 
 });
 
-router.delete("/contacts/:id", requireAdmin, async (req, res) => {
+router.delete("/contacts/:id", requireContentReview, async (req, res) => {
 
     try {
 
@@ -169,7 +222,7 @@ router.delete("/contacts/:id", requireAdmin, async (req, res) => {
 
 router.patch(
     "/contacts/:id/read",
-    requireAdmin,
+    requireContentReview,
     async (req, res) => {
 
         try {

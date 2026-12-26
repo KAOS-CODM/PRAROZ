@@ -13,6 +13,10 @@ const commentSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    recipe_id: {
+      type: String,
+      index: true,
+    },
     name: {
       type: String,
       required: true,

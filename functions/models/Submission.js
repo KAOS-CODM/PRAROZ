@@ -36,6 +36,15 @@ const submissionSchema = new mongoose.Schema(
     carbs: String,
     fat: String,
     chef_tips: String,
+    slug: {
+      type: String,
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: ["draft", "pending_review", "published", "archived"],
+      default: "pending_review",
+    },
     created_at: {
       type: Date,
       default: Date.now,
@@ -44,6 +53,7 @@ const submissionSchema = new mongoose.Schema(
   {
     collection: 'submissions',
     timestamps: false,
+    strict: false,
   }
 );
 

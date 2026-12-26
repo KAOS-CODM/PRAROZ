@@ -11,6 +11,24 @@ const { can } = require('../services/editorial/permissions');
 
 const router = express.Router();
 
+
+const CATEGORY_META = {
+  "desserts-baking": { name: "Desserts & Baking", description: "Sweet finishes, baked comforts and recipes made for the last course or the afternoon table." },
+  "burgers-sandwiches": { name: "Burgers & Sandwiches", description: "Handheld meals built with texture, sauce and satisfying layers." },
+  "pizza": { name: "Pizza", description: "Crisp bases, generous toppings and slices meant to be shared." },
+  "pasta-noodles": { name: "Pasta & Noodles", description: "Comforting bowls, sauced strands and noodle dishes with character." },
+  "rice-grains": { name: "Rice & Grains", description: "Everyday staples and celebratory pots built around grains." },
+  "soups-stews": { name: "Soups & Stews", description: "Slow-simmered bowls, rich broths and deeply comforting pots." },
+  "snacks-small-chops": { name: "Snacks & Small Chops", description: "Small bites, party favourites and the foods that disappear first." },
+  "main-dishes": { name: "Main Dishes", description: "The centre of the table: hearty plates for lunch, dinner and gathering." },
+  "breakfast": { name: "Breakfast", description: "Morning recipes, from quick starts to slow, generous breakfasts." },
+  "drinks": { name: "Drinks", description: "Refreshing pours, warm cups and drinks for every mood." },
+  "appetizers": { name: "Appetizers", description: "Opening plates and small starters to begin a meal well." },
+  "salads": { name: "Salads", description: "Fresh, crisp combinations with colour and balance." },
+  "desserts": { name: "Desserts", description: "Sweet treats and after-meal favourites." },
+  "burgers": { name: "Burgers", description: "Juicy burgers and stacked handheld favourites." },
+  "pasta": { name: "Pasta", description: "Pasta dishes for comfort and everyday cooking." }
+};
 const GA_SCRIPT = `
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-RWDGMK7KP6"></script>
@@ -21,6 +39,49 @@ const ADSENSE_META = {
   name: 'google-adsense-account',
   content: 'ca-pub-2855061272568390',
 };
+
+
+
+  // Category archive route: /category/:categorySlug
+  router.get('/category/:categorySlug', async (req, res) => {
+    const categorySlug = req.params.categorySlug;
+    try {
+      // Validate category slug exists in taxonomy
+      const categoryMeta = CATEGORY_META[categorySlug];
+      if (!categoryMeta) {
+        return res.status(404).sendFile(path.join(__dirname, '../../public/404.html'));
+      }
+
+      const categoryName = categoryMeta.name;
+      const categoryDescription = categoryMeta.description;
+
+      // Get recipes for this category (for server-side rendering)
+      const { recipes: categoryRecipes } = await storage.getRecipes({ category: categorySlug });
+
+      // Send the reusable category template
+      const templatePath = path.join(__dirname, '../../public/category.html');
+      let html = '';
+      try {
+        html = require('fs').readFileSync(templatePath, 'utf8');
+      } catch (e) {
+        return res.status(500).sendFile(path.join(__dirname, '../../public/404.html'));
+      }
+
+      // Inject category-specific SEO metadata into the template head
+      const seoTitle = `FOODWAYS | ${categoryName}`;
+      const seoDescription = categoryDescription || `Recipes from the ${categoryName} archive.`;
+
+      // Replace placeholders in the template
+      html = html.replace('<title>FOODWAYS</title>', '<title>' + seoTitle + '</title>');
+      html = html.replace('<meta name="description" content="">', '<meta name="description" content="' + escapeHtml(seoDescription) + '">');
+
+      return res.send(html)
+    } catch (err) {
+      console.error('Category page error:', err);
+      return res.status(500).sendFile(path.join(__dirname, '../../public/404.html'));
+    }
+  })
+
 
 /* =========================
    HELPERS
@@ -1275,6 +1336,26 @@ router.get('/recipes/:slug', async (req, res, next) => {
   }
 });
 
+
+
+  // Legacy category HTML redirects
+  router.get('/pizza.html', (req, res) => res.redirect(301, '/category/pizza'));
+  router.get('/desserts-baking.html', (req, res) => res.redirect(301, '/category/desserts-baking'));
+  router.get('/main-dishes.html', (req, res) => res.redirect(301, '/category/main-dishes'));
+  router.get('/breakfast.html', (req, res) => res.redirect(301, '/category/breakfast'));
+  router.get('/drinks.html', (req, res) => res.redirect(301, '/category/drinks'));
+  router.get('/rice-grains.html', (req, res) => res.redirect(301, '/category/rice-grains'));
+  router.get('/salads.html', (req, res) => res.redirect(301, '/category/salads'));
+  router.get('/snacks-small-chops.html', (req, res) => res.redirect(301, '/category/snacks-small-chops'));
+  router.get('/soups-stews.html', (req, res) => res.redirect(301, '/category/soups-stews'));
+  router.get('/burgers.html', (req, res) => res.redirect(301, '/category/burgers-sandwiches'));
+  router.get('/burgers-sandwiches.html', (req, res) => res.redirect(301, '/category/burgers-sandwiches'));
+  router.get('/pasta.html', (req, res) => res.redirect(301, '/category/pasta-noodles'));
+  router.get('/pasta-noodles.html', (req, res) => res.redirect(301, '/category/pasta-noodles'));
+  router.get('/salads.html', (req, res) => res.redirect(301, '/category/salads'));  // duplicate, will be kept for clarity
+  router.get('/desserts.html', (req, res) => res.redirect(301, '/category/desserts-baking'));
+  router.get('/category.html', (req, res) => res.redirect(301, '/category'));
+
 /* =========================
    STATIC PAGE ROUTE
 ========================= */
@@ -1289,6 +1370,7 @@ router.get('/:page?', (req, res, next) => {
   if (req.path.startsWith('/admin/')) return next();
   if (req.path === '/admin') return next();
   if (req.path === '/adminLogin') return next();
+  if (req.path.startsWith('/category/')) return next();
 
   const fileName = page === 'index' && req.path === '/' ? 'index' : page;
   const filePath = path.join(__dirname, '../../public', `${fileName}.html`);

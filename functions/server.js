@@ -1,6 +1,6 @@
 require('dotenv').config();
 const helmet = require("helmet");
-const {connectDB} = require('./database');
+const { connectDB, disconnectDB, getMongoReadiness } = require('./database');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -15,6 +15,9 @@ const commentsRouter = require('./routes/comments');
 const adminRouter = require('./routes/admin');
 const contactRoutes = require("./routes/contact");
 const subscribeRoutes = require("./routes/subscribe");
+const editorialRouter = require("./routes/editorial");
+const editorialAdminRouter = require("./routes/editorialAdmin");
+const { startScheduler, stopScheduler } = require("./services/editorial/scheduler");
 
 const rateLimit = require("express-rate-limit");
 
@@ -186,6 +189,26 @@ app.use((req, _res, next) => {
   next();
 });
 
+app.get("/healthz", (_req, res) => {
+  res.status(200).json({ ok: true });
+});
+
+app.get("/readyz", (_req, res) => {
+  const readiness = getMongoReadiness();
+  if (readiness.connected) {
+    return res.status(200).json({ ok: true, ...readiness });
+  }
+  return res.status(503).json({ ok: false, ...readiness });
+});
+
+// Block legacy admin HTML entry points from being served as public static files.
+app.use((req, res, next) => {
+  const p = (req.path || '').toLowerCase();
+  if (p === '/admin.html' || p === '/admin.htm') {
+    return res.redirect(302, '/admin');
+  }
+  return next();
+});
 
 app.use(
     express.static(
@@ -201,6 +224,8 @@ app.use('/images', express.static(path.join(__dirname, '../public/images')));
 // API routers
 app.use('/api', recipesRouter);
 app.use('/api', commentsRouter);
+app.use("/api", editorialRouter);
+app.use("/api/admin", editorialAdminRouter);
 app.use('/api', apiLimiter, adminRouter);
 app.use('/api', contactLimiter, contactRoutes);
 app.use("/api", subscribeRoutes);
@@ -221,6 +246,12 @@ app.use((req, res, next) => {
     return next();
   }
 
+  // Never serve admin HTML via static fallback; admin routes are handled by pagesRouter.
+  const lower = pathname.toLowerCase();
+  if (lower === '/admin' || lower.startsWith('/admin/') || lower === '/adminlogin' || lower.startsWith('/adminlogin/')) {
+    return next();
+  }
+
   if (!path.extname(pathname)) {
     const htmlPath = path.join(__dirname, '../public', `${pathname}.html`);
     if (fs.existsSync(htmlPath)) {
@@ -236,20 +267,105 @@ app.use((req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+const SHUTDOWN_TIMEOUT_MS = Number(process.env.FOODWAYS_SHUTDOWN_TIMEOUT_MS) || 15000;
 
+let httpServer = null;
+let shutdownStarted = false;
+
+async function closeHttpServer(server) {
+  if (!server) return;
+  await new Promise((resolve, reject) => {
+    server.close((err) => {
+      if (err) return reject(err);
+      resolve();
+    });
+  });
+}
+
+async function shutdown(reason = "shutdown", exitCode = 0) {
+  if (shutdownStarted) return;
+  shutdownStarted = true;
+
+  console.log(`Shutting down (${reason})...`);
+
+  const forceExitTimer = setTimeout(() => {
+    console.error("Graceful shutdown timed out; forcing exit.");
+    process.exit(exitCode || 1);
+  }, SHUTDOWN_TIMEOUT_MS);
+  forceExitTimer.unref();
+
+  try {
+    stopScheduler();
+  } catch (err) {
+    console.error("Failed to stop scheduler:", err && err.message ? err.message : err);
+  }
+
+  try {
+    if (httpServer) {
+      if (typeof httpServer.closeIdleConnections === "function") {
+        httpServer.closeIdleConnections();
+      }
+      const closePromise = closeHttpServer(httpServer);
+      const timeoutPromise = new Promise((resolve) => {
+        setTimeout(() => {
+          if (httpServer && typeof httpServer.closeAllConnections === "function") {
+            httpServer.closeAllConnections();
+          }
+          resolve();
+        }, SHUTDOWN_TIMEOUT_MS).unref();
+      });
+      await Promise.race([closePromise, timeoutPromise]);
+      await closePromise.catch(() => {});
+    }
+  } catch (err) {
+    console.error("Failed to close HTTP server:", err && err.message ? err.message : err);
+  }
+
+  try {
+    await disconnectDB();
+  } catch (err) {
+    console.error("Failed to disconnect MongoDB:", err && err.message ? err.message : err);
+    exitCode = exitCode || 1;
+  }
+
+  clearTimeout(forceExitTimer);
+  process.exit(exitCode);
+}
+
+function registerShutdownHandlers() {
+  const handleSignal = (signal) => {
+    shutdown(signal, 0).catch((err) => {
+      console.error("Shutdown error:", err && err.message ? err.message : err);
+      process.exit(1);
+    });
+  };
+
+  process.once("SIGINT", () => handleSignal("SIGINT"));
+  process.once("SIGTERM", () => handleSignal("SIGTERM"));
+}
 
 async function startServer() {
     try {
         await connectDB();
 
-        app.listen(PORT, "0.0.0.0", () => {
+        httpServer = app.listen(PORT, "0.0.0.0", () => {
             console.log(`🚀 Server running on http://localhost:${PORT}`);
+            startScheduler();
         });
+
+        registerShutdownHandlers();
     } catch (err) {
-        console.error("Failed to start server:", err);
+        console.error("Failed to start server:", err && err.message ? err.message : err);
         process.exit(1);
     }
 }
 
-startServer();
+if (require.main === module) {
+    startServer();
+}
 
+module.exports = {
+    app,
+    startServer,
+    shutdown,
+};

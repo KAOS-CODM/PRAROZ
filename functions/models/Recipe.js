@@ -38,6 +38,20 @@ const recipeSchema = new mongoose.Schema(
     carbs: String,
     fat: String,
     chef_tips: String,
+    slug: {
+      type: String,
+      trim: true,
+      index: true,
+    },
+    status: {
+      type: String,
+      enum: ["draft", "pending_review", "published", "archived"],
+      default: "published",
+    },
+    legacy_slugs: {
+      type: [String],
+      default: [],
+    },
     created_at: {
       type: Date,
       default: Date.now,
@@ -46,6 +60,7 @@ const recipeSchema = new mongoose.Schema(
   {
     collection: 'recipes',
     timestamps: false,
+    strict: false,
   }
 );
 

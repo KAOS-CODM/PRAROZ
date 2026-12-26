@@ -1,7 +1,7 @@
 const path = require("path");
 const fs = require("fs");
 const { Recipe, Submission, Comment, Contact, Subscribe } = require("../models");
-const { isMongoConnected } = require("../database");
+const { isMongoConnected, isJsonFallbackAllowed } = require("../database");
 const {
     readJSON,
     writeJSON,
@@ -35,6 +35,11 @@ function escapeRegex(value = "") {
 
 function normalize(str = "") {
     return str.toString().toLowerCase().trim();
+}
+
+function isPublicRecipe(recipe) {
+    const status = String(recipe?.status || "").toLowerCase();
+    return !status || status === "published";
 }
 
 function normalizeInstructionsToArray(instructions) {
@@ -172,21 +177,30 @@ function readCategoryFile(category) {
    DB WRAPPER
 ========================= */
 
+function assertMongoAvailable() {
+    if (isMongoConnected()) return;
+    if (isJsonFallbackAllowed()) return;
+    const err = new Error("MongoDB is not connected. The server is in strict database mode.");
+    err.status = 503;
+    err.code = "DB_UNAVAILABLE";
+    throw err;
+}
+
 async function useMongo(operation, fallback) {
-    if (!isMongoConnected()) return fallback();
+    if (!isMongoConnected()) {
+        if (isJsonFallbackAllowed()) return fallback();
+        assertMongoAvailable();
+    }
 
     try {
         return await operation();
     } catch (err) {
-    
-        console.error(err);
-    
-        console.warn(
-            "Mongo failed. Using JSON fallback."
-        );
-    
-        return fallback();
-    
+        if (isJsonFallbackAllowed()) {
+            console.error(err);
+            console.warn("Mongo failed. Using JSON fallback.");
+            return fallback();
+        }
+        throw err;
     }
 }
 
@@ -196,23 +210,45 @@ async function useMongo(operation, fallback) {
 
 const storage = {
 
-    async getRecipes({ filter = {}, page = 1, limit = 12 }) {
+    async getRecipes({ filter = {}, page = 1, limit = 12, sort = 'newest', maxTime = null, minServings = null, maxServings = null }) {
+        const recipeSearch = require('./recipeSearch');
+        const needsJsSort = Boolean((sort && sort !== 'newest') || maxTime != null || minServings != null || maxServings != null);
         return useMongo(
             async () => {
-                const totalRecipes = await Recipe.countDocuments(filter);
-                
-                // Validate page number
+                if (!needsJsSort) {
+                    const totalRecipes = await Recipe.countDocuments(filter);
+
+                    // Validate page number
+                    const totalPages = Math.ceil(totalRecipes / limit);
+                    const validPage = Math.max(1, Math.min(page, totalPages || 1));
+
+                    const recipes = await Recipe.find(filter)
+                        .sort({ created_at: -1 })
+                        .skip((validPage - 1) * limit)
+                        .limit(limit)
+                        .lean();
+
+                    return {
+                        recipes: recipes.map(formatRecipe),
+                        pagination: {
+                            page: validPage,
+                            limit,
+                            totalRecipes,
+                            totalPages,
+                            hasPrev: validPage > 1,
+                            hasNext: validPage * limit < totalRecipes
+                        }
+                    };
+                }
+
+                const all = await Recipe.find(filter).lean();
+                const sorted = recipeSearch.filterAndSortRecipes(all, { sort, maxTime, minServings, maxServings });
+                const totalRecipes = sorted.length;
                 const totalPages = Math.ceil(totalRecipes / limit);
                 const validPage = Math.max(1, Math.min(page, totalPages || 1));
-                
-                const recipes = await Recipe.find(filter)
-                    .sort({ created_at: -1 })
-                    .skip((validPage - 1) * limit)
-                    .limit(limit)
-                    .lean();
-                
+                const paginated = sorted.slice((validPage - 1) * limit, validPage * limit);
                 return {
-                    recipes: recipes.map(formatRecipe),
+                    recipes: paginated.map(formatRecipe),
                     pagination: {
                         page: validPage,
                         limit,
@@ -226,7 +262,7 @@ const storage = {
             () => {
                 const files = getAllRecipeFiles();
                 let recipes = [];
-    
+
                 for (const file of files) {
                     const category = file.replace(".json", "");
                     const items = readJSON(path.join(RECIPES_DIR, file)) || [];
@@ -237,7 +273,7 @@ const storage = {
                         }))
                     );
                 }
-    
+
                 if (filter.category) {
                     recipes = recipes.filter(recipe => {
                         if (filter.category instanceof RegExp) {
@@ -246,16 +282,51 @@ const storage = {
                         return normalize(recipe.category) === normalize(filter.category);
                     });
                 }
-    
-                const totalRecipes = recipes.length;
+
+                if (Object.prototype.hasOwnProperty.call(filter, 'status')) {
+                    const wanted = filter.status;
+                    recipes = recipes.filter(recipe => {
+                        const status = String(recipe.status || 'published').toLowerCase();
+                        if (wanted && typeof wanted === 'object' && Array.isArray(wanted.$in)) {
+                            return wanted.$in.map(v => String(v).toLowerCase()).includes(status);
+                        }
+                        if (wanted && typeof wanted === 'object' && wanted.$exists === false) {
+                            return !recipe.status;
+                        }
+                        return status === String(wanted).toLowerCase();
+                    });
+                } else if (filter.$or && Array.isArray(filter.$or)) {
+                    // Support public-status $or filter used by routes
+                    recipes = recipes.filter(recipe => {
+                        const status = String(recipe.status || '').toLowerCase();
+                        return filter.$or.some(cond => {
+                            if (cond.status === 'published') return status === 'published';
+                            if (cond.status && typeof cond.status === 'object' && cond.status.$exists === false) return !recipe.status;
+                            if (cond.status === null) return recipe.status == null;
+                            if (cond.status === '') return recipe.status === '';
+                            return false;
+                        });
+                    });
+                }
+
+                const sorted = needsJsSort
+                    ? recipeSearch.filterAndSortRecipes(recipes, { sort, maxTime, minServings, maxServings })
+                    : recipes.sort((a,b) => {
+                        const da = new Date(a.created_at || a.date || 0).getTime() || 0;
+                        const db = new Date(b.created_at || b.date || 0).getTime() || 0;
+                        if (db !== da) return db - da;
+                        return String(a.name || '').localeCompare(String(b.name || ''));
+                    });
+
+                const totalRecipes = sorted.length;
                 const totalPages = Math.ceil(totalRecipes / limit);
                 const validPage = Math.max(1, Math.min(page, totalPages || 1));
-                
-                const paginatedRecipes = recipes.slice(
+
+                const paginatedRecipes = sorted.slice(
                     (validPage - 1) * limit,
                     validPage * limit
                 );
-                
+
                 return {
                     recipes: paginatedRecipes.map(formatRecipe),
                     pagination: {
@@ -271,13 +342,19 @@ const storage = {
         );
     },
 
-    async getRecipeCategories() {
+    async getRecipeCategories({ publicOnly = false } = {}) {
     
         return useMongo(
     
             async () => {
     
-                const recipes = await Recipe.find()
+                const query = publicOnly ? { $or: [
+                    { status: 'published' },
+                    { status: { $exists: false } },
+                    { status: null },
+                    { status: '' }
+                ] } : {};
+                const recipes = await Recipe.find(query)
                     .sort({ created_at: -1 })
                     .lean();
     
@@ -351,6 +428,34 @@ const storage = {
         );
     },
 
+    async getRecipeBySlug(recipeSlug) {
+        const slug = decodeURIComponent(String(recipeSlug || "")).trim().toLowerCase();
+        if (!slug) return null;
+        return useMongo(
+            async () => {
+                let recipe = await Recipe.findOne({ slug }).lean();
+                if (!recipe) {
+                    recipe = await Recipe.findOne({ legacy_slugs: slug }).lean();
+                }
+                if (!recipe) {
+                    // fallback: name-derived slug match
+                    const all = await Recipe.find({}).lean();
+                    recipe = all.find(r => slugify(r.name) === slug) || null;
+                }
+                return formatRecipe(recipe);
+            },
+            () => {
+                const files = getAllRecipeFiles();
+                for (const file of files) {
+                    const items = readJSON(path.join(RECIPES_DIR, file)) || [];
+                    const found = items.find(r => r.slug === slug || (Array.isArray(r.legacy_slugs) && r.legacy_slugs.includes(slug)) || slugify(r.name) === slug);
+                    if (found) return formatRecipe({ ...found, category: found.category || file.replace('.json','') });
+                }
+                return null;
+            }
+        );
+    },
+
     /* =====================
        GET SINGLE RECIPE (FIXED)
     ===================== */
@@ -417,96 +522,111 @@ const storage = {
     /* =====================
        SEARCH
     ===================== */
-    async searchRecipes(query = "", category = "") {
-    
+    async searchRecipes(queryOrOptions = "", categoryMaybe = "") {
+        const opts = (queryOrOptions && typeof queryOrOptions === "object" && !Array.isArray(queryOrOptions))
+            ? queryOrOptions
+            : { query: queryOrOptions, category: categoryMaybe };
+
+        const query = String(opts.query ?? opts.q ?? "").trim();
+        const category = String(opts.category || "").trim();
+        const ingredients = opts.ingredients ?? opts.ingredient ?? "";
+        const ingredientMode = String(opts.ingredientMode || opts.ingredient_mode || "any").toLowerCase() === "all" ? "all" : "any";
+        const page = Math.max(1, parseInt(opts.page, 10) || 1);
+        const limit = Math.min(50, Math.max(1, parseInt(opts.limit, 10) || 12));
+        const paginated = Boolean(opts.paginated || opts.page != null || opts.limit != null || opts.ingredients || opts.ingredient || opts.ingredientMode || opts.ingredient_mode);
+
+        const recipeSearch = require("./recipeSearch");
         const q = normalize(query);
-    
         const cat = normalize(category);
-    
-        return useMongo(
-    
-            async () => {
-    
-                const filter = {};
-    
-                if (q) {
-    
-                    filter.name = {
-                        $regex: escapeRegex(q),
-                        $options: "i"
-                    };
-    
-                }
-    
-                if (cat) {
-    
-                    filter.category =
-                        new RegExp(
-                            `^${escapeRegex(cat)}$`,
-                            "i"
-                        );
-    
-                }
-    
-                const recipes =
-                    await Recipe.find(filter).lean();
-    
-                return recipes.map(formatRecipe);
-    
-            },
-    
-            () => {
-    
-                const files = getAllRecipeFiles();
-    
-                let results = [];
-    
-                for (const file of files) {
-    
-                    const fileCategory =
-                        file.replace(".json", "");
-    
-                    if (
-                        cat &&
-                        normalize(fileCategory) !== cat
-                    ) {
-                        continue;
-                    }
-    
-                    const items =
-                        readJSON(
-                            path.join(
-                                RECIPES_DIR,
-                                file
-                            )
-                        ) || [];
-    
-                    items.forEach(recipe => {
-    
-                        if (
-                            !q ||
-                            recipe.name
-                                .toLowerCase()
-                                .includes(q)
-                        ) {
-    
-                            results.push({
-                                ...recipe,
-                                category: fileCategory
-                            });
-    
-                        }
-    
-                    });
-    
-                }
-    
-                return results.map(formatRecipe);
-    
+        const mode = String(opts.mode || opts.intent || "general").trim().toLowerCase();
+        const sort = String(opts.sort || "").trim().toLowerCase();
+        const maxTime = opts.maxTime != null && opts.maxTime !== "" ? Number(opts.maxTime) : null;
+        const minServings = opts.minServings != null && opts.minServings !== "" ? Number(opts.minServings) : null;
+        const maxServings = opts.maxServings != null && opts.maxServings !== "" ? Number(opts.maxServings) : null;
+        const hasQuery = q.length > 0 || (Array.isArray(ingredients) ? ingredients.length > 0 : String(ingredients || "").trim().length > 0);
+
+        const buildResult = (recipes) => {
+            const ranked = recipeSearch.searchAndRankRecipes(recipes, {
+                query,
+                ingredients,
+                ingredientMode,
+                category,
+                mode,
+                sort,
+                maxTime,
+                minServings,
+                maxServings,
+            });
+            const mapped = ranked.items.map((entry) => {
+                const recipe = formatRecipe(entry.recipe);
+                return {
+                    ...recipe,
+                    _search: {
+                        score: entry.score,
+                        ingredientMatchCount: entry.ingredientMatchCount || 0,
+                        ingredientMatchTotal: entry.ingredientMatchTotal || 0,
+                        queryMatchCount: entry.queryMatchCount || 0,
+                        queryTermTotal: entry.queryTermTotal || 0,
+                        reasons: Array.isArray(entry.reasons) ? entry.reasons : [],
+                        matchedFields: entry.matchedFields || null,
+                    },
+                };
+            });
+
+            if (!paginated) {
+                // Legacy behavior: return array. If no query/ingredients provided, preserve old "return all in category" behavior.
+                return mapped;
             }
-    
+
+            const paged = recipeSearch.paginate(mapped, page, limit);
+            return {
+                recipes: paged.items,
+                pagination: paged.pagination,
+                meta: {
+                    ...(ranked.meta || {}),
+                    query,
+                    ingredients: recipeSearch.parseIngredientTerms(ingredients),
+                    ingredientMode,
+                    mode: ranked.meta?.mode || mode || "general",
+                    category,
+                },
+            };
+        };
+
+        return useMongo(
+            async () => {
+                const filter = {};
+                if (cat) {
+                    filter.category = new RegExp(`^${escapeRegex(cat)}$`, "i");
+                }
+                if (opts.publicOnly) {
+                    filter.$or = [
+                        { status: "published" },
+                        { status: { $exists: false } },
+                        { status: null },
+                        { status: "" }
+                    ];
+                }
+                // Bounded fetch: category/public scoped. For empty query, this returns category/public set (legacy-compatible).
+                const recipes = await Recipe.find(filter).sort({ created_at: -1 }).lean();
+                return buildResult(recipes);
+            },
+            () => {
+                const files = getAllRecipeFiles();
+                let results = [];
+                for (const file of files) {
+                    const fileCategory = file.replace(".json", "");
+                    if (cat && normalize(fileCategory) !== cat) continue;
+                    const items = readJSON(path.join(RECIPES_DIR, file)) || [];
+                    items.forEach((recipe) => {
+                        const row = { ...recipe, category: fileCategory };
+                        if (opts.publicOnly && !isPublicRecipe(row)) return;
+                        results.push(row);
+                    });
+                }
+                return buildResult(results);
+            }
         );
-    
     },
 
     /* =====================
@@ -548,73 +668,85 @@ const storage = {
     
     },
 
+    async getRecipeById(id) {
+        return useMongo(
+            async () => {
+                const recipe = await Recipe.findOne({ id }).lean();
+                return formatRecipe(recipe);
+            },
+            () => {
+                const files = getAllRecipeFiles();
+                for (const file of files) {
+                    const items = readJSON(path.join(RECIPES_DIR, file)) || [];
+                    const recipe = items.find(r => r.id === id);
+                    if (recipe) return formatRecipe({ ...recipe, category: file.replace('.json','') });
+                }
+                return null;
+            }
+        );
+    },
+
     /* =====================
        UPDATE
     ===================== */
     async updateRecipe(id, updates) {
-    
+        const self = this;
         return useMongo(
-    
             async () => {
-    
-                await Recipe.updateOne(
-                    { id },
-                    updates
-                );
-    
-                const recipe =
-                    await Recipe.findOne({ id }).lean();
-    
-                return formatRecipe(recipe);
-    
-            },
-    
-            () => {
-    
-                const files = getAllRecipeFiles();
-    
-                let updatedRecipe = null;
-    
-                for (const file of files) {
-    
-                    const filePath =
-                        path.join(
-                            RECIPES_DIR,
-                            file
-                        );
-    
-                    const data =
-                        readJSON(filePath);
-    
-                    const recipe =
-                        data.find(r => r.id === id);
-    
-                    if (recipe) {
-    
-                        Object.assign(
-                            recipe,
-                            updates
-                        );
-    
-                        updatedRecipe = recipe;
-    
-                        writeJSON(
-                            filePath,
-                            data
-                        );
-    
-                        break;
-    
-                    }
-    
+                const existing = await Recipe.findOne({ id }).lean();
+                if (!existing) return null;
+
+                const next = { ...(updates || {}) };
+                // Slug alias preservation
+                if (next.slug && existing.slug && next.slug !== existing.slug) {
+                    const legacy = Array.isArray(existing.legacy_slugs) ? existing.legacy_slugs : [];
+                    if (!legacy.includes(existing.slug)) next.legacy_slugs = [...legacy, existing.slug];
                 }
-    
+                // Uniqueness check (best-effort; DB should also enforce index in migration)
+                if (next.slug) {
+                    const conflict = await Recipe.findOne({ slug: next.slug, id: { $ne: id } }).lean();
+                    if (conflict) {
+                        const err = new Error("Recipe slug already exists.");
+                        err.status = 409;
+                        err.code = "SLUG_CONFLICT";
+                        throw err;
+                    }
+                }
+
+                await Recipe.updateOne({ id }, { $set: next });
+                const recipe = await Recipe.findOne({ id }).lean();
+                return formatRecipe(recipe);
+            },
+            () => {
+                const files = getAllRecipeFiles();
+                let updatedRecipe = null;
+                for (const file of files) {
+                    const filePath = path.join(RECIPES_DIR, file);
+                    const data = readJSON(filePath);
+                    const recipe = data.find(r => r.id === id);
+                    if (recipe) {
+                        const next = { ...(updates || {}) };
+                        if (next.slug && recipe.slug && next.slug !== recipe.slug) {
+                            const legacy = Array.isArray(recipe.legacy_slugs) ? recipe.legacy_slugs : [];
+                            if (!legacy.includes(recipe.slug)) next.legacy_slugs = [...legacy, recipe.slug];
+                        }
+                        if (next.slug) {
+                            // check other files for slug conflict
+                            for (const f2 of files) {
+                                const d2 = readJSON(path.join(RECIPES_DIR, f2)) || [];
+                                const conflict = d2.find(r2 => r2.id !== id && r2.slug === next.slug);
+                                if (conflict) { const err = new Error("Recipe slug already exists."); err.status = 409; err.code = "SLUG_CONFLICT"; throw err; }
+                            }
+                        }
+                        Object.assign(recipe, next);
+                        updatedRecipe = recipe;
+                        writeJSON(filePath, data);
+                        break;
+                    }
+                }
                 return formatRecipe(updatedRecipe);
-    
             }
-    
         );
-    
     },
     
 
@@ -775,51 +907,57 @@ const storage = {
     ===================== */
     async getComments(recipeSlug, approvedOnly = false) {
         return useMongo(
-            () => {
-                const filter = { recipe_slug: recipeSlug };
+            async () => {
+                const slug = String(recipeSlug || "").trim();
+                // Try to resolve recipe_id for backward-compatible reads.
+                let recipeId = null;
+                try {
+                    const bySlug = await Recipe.findOne({ slug }).lean();
+                    const byLegacy = bySlug || await Recipe.findOne({ legacy_slugs: slug }).lean();
+                    const byName = byLegacy || (await Recipe.find({}).lean()).find(r => slugify(r.name) === slug) || null;
+                    recipeId = byName?.id || null;
+                } catch (_) { /* non-fatal */ }
+
+                const or = [{ recipe_slug: slug }];
+                if (recipeId) or.push({ recipe_id: recipeId });
+                const filter = { $or: or };
                 if (approvedOnly) filter.approved = true;
 
-                return Comment.find(filter)
-                    .sort({ created_at: -1 })
-                    .lean();
+                return Comment.find(filter).sort({ created_at: -1 }).lean();
             },
             () => {
                 const data = readComments();
-                let comments = data[recipeSlug] || [];
-
-                if (approvedOnly) {
-                    comments = comments.filter(c => c.approved);
-                }
-
-                return comments.sort(
-                    (a, b) =>
-                        new Date(b.created_at) - new Date(a.created_at)
-                );
+                const slug = String(recipeSlug || "").trim();
+                let comments = data[slug] || [];
+                // also include any comments stored under other slugs but matching recipe_id? (no index in JSON) - keep slug-only
+                if (approvedOnly) comments = comments.filter(c => c.approved);
+                return comments.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
             }
         );
     },
     
     async createComment(comment) {
         return useMongo(
-    
             async () => {
-                return Comment.create(comment);
+                const next = { ...comment };
+                if (!next.recipe_id && next.recipe_slug) {
+                    try {
+                        const slug = String(next.recipe_slug).trim();
+                        const bySlug = await Recipe.findOne({ slug }).lean();
+                        const byLegacy = bySlug || await Recipe.findOne({ legacy_slugs: slug }).lean();
+                        const byName = byLegacy || (await Recipe.find({}).lean()).find(r => slugify(r.name) === slug) || null;
+                        if (byName?.id) next.recipe_id = byName.id;
+                    } catch (_) { /* non-fatal */ }
+                }
+                return Comment.create(next);
             },
-    
             () => {
                 const data = readComments();
-    
-                if (!data[comment.recipe_slug]) {
-                    data[comment.recipe_slug] = [];
-                }
-    
+                if (!data[comment.recipe_slug]) data[comment.recipe_slug] = [];
                 data[comment.recipe_slug].push(comment);
-    
                 writeComments(data);
-    
                 return comment;
             }
-    
         );
     },
     
@@ -1202,23 +1340,37 @@ const storage = {
     },
 
     async updateSubmission(id, data) {
-        console.log("Updating:", id);
-        console.log(data);
-    
-        const recipe = await Submission.findOneAndUpdate(
-            { id },
-            {
-                $set: data
+        return useMongo(
+            async () => {
+                const recipe = await Submission.findOneAndUpdate(
+                    { id },
+                    {
+                        $set: data
+                    },
+                    {
+                        new: true,
+                        runValidators: true
+                    }
+                ).lean();
+
+                return recipe;
             },
-            {
-                new: true,
-                runValidators: true
+            () => {
+                const fileData = readJSON(SUBMISSIONS_FILE);
+                const submissions = Array.isArray(fileData) ? fileData : [];
+                const index = submissions.findIndex((recipe) => recipe.id === id);
+
+                if (index === -1) return null;
+
+                submissions[index] = {
+                    ...submissions[index],
+                    ...data,
+                };
+
+                writeJSON(SUBMISSIONS_FILE, submissions);
+                return submissions[index];
             }
-        ).lean();
-    
-        console.log("RESULT:", recipe);
-    
-        return recipe;
+        );
     }
 };
 

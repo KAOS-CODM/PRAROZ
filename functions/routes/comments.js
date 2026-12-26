@@ -1,6 +1,8 @@
 const express = require('express');
-const { requireAdmin } = require('../services/auth');
+const { requirePermission } = require('../services/auth');
 const storage = require('../services/storage');
+
+const requireCommentReview = requirePermission("content:review");
 /*const { readComments, writeComments } = require('../services/jsonFallback');
 const { Comment } = require('../models');*/
 
@@ -62,7 +64,7 @@ router.get("/comments/:slug", async (req, res) => {
     }
 });
 
-router.get("/comments-approved", requireAdmin, async (_req, res) => {
+router.get("/comments-approved", requireCommentReview, async (_req, res) => {
     try {
 
         const comments = await storage.getAllComments(true);
@@ -90,7 +92,7 @@ router.get("/comments-approved", requireAdmin, async (_req, res) => {
     }
 });
 
-router.get("/comments-pending", requireAdmin, async (_req, res) => {
+router.get("/comments-pending", requireCommentReview, async (_req, res) => {
     try {
 
         const comments = await storage.getAllComments(false);
@@ -118,7 +120,7 @@ router.get("/comments-pending", requireAdmin, async (_req, res) => {
     }
 });
 
-router.post("/approve-comment", requireAdmin, express.json(), async (req, res) => {
+router.post("/approve-comment", requireCommentReview, express.json(), async (req, res) => {
 
     const { id, recipeSlug } = req.body;
 
@@ -148,7 +150,7 @@ router.post("/approve-comment", requireAdmin, express.json(), async (req, res) =
 
 });
 
-router.post("/disapprove-comment", requireAdmin, express.json(), async (req, res) => {
+router.post("/disapprove-comment", requireCommentReview, express.json(), async (req, res) => {
 
     const { id, recipeSlug } = req.body;
 
@@ -178,7 +180,7 @@ router.post("/disapprove-comment", requireAdmin, express.json(), async (req, res
 
 });
 
-router.post("/delete-comment", requireAdmin, express.json(), async (req, res) => {
+router.post("/delete-comment", requireCommentReview, express.json(), async (req, res) => {
 
     const { id, recipeSlug } = req.body;
 
@@ -206,7 +208,7 @@ router.post("/delete-comment", requireAdmin, express.json(), async (req, res) =>
 
 });
 
-router.post("/batch-comments", requireAdmin, express.json(), async (req, res) => {
+router.post("/batch-comments", requireCommentReview, express.json(), async (req, res) => {
 
     const { comments } = req.body;
 
