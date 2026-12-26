@@ -54,6 +54,12 @@ A simple and elegant recipe website where users can explore, submit, and manage 
 
 ---
 
+## 🛠️ Runtime / Database
+
+- MongoDB is required for the application server.
+- The server connects to MongoDB during startup and will **not** begin listening if the connection fails.
+- JSON fallback storage is reserved for explicitly configured isolated test/development workflows (`FOODWAYS_ALLOW_JSON_FALLBACK=true`) and is not enabled by default.
+
 ## 🛠️ Getting Started
 
 ### 1. Clone the repository
