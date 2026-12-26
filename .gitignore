@@ -140,3 +140,27 @@ uploads/
 # Cloudinary/temp
 functions/uploads/
 
+# FOODWAYS local runtime data (do not commit)
+functions/data/comments.json
+functions/data/contacts.json
+functions/data/contents.json
+functions/data/popup.json
+functions/data/submissions.json
+functions/data/subscribers.json
+
+# FOODWAYS local editorial runtime data (do not commit)
+functions/data/editorial/users.json
+functions/data/editorial/audit_logs.json
+
+# FOODWAYS local recipe inventory/import data (do not commit)
+functions/data/recipe-inventory/approved-recipes.json
+functions/data/recipe-inventory/recipe-migration-dry-run.json
+functions/data/recipe-inventory/new-recipe-content-pack.json
+functions/data/recipe-inventory/phase-6f-existing-recipes-import-pack.json
+functions/data/recipe-inventory/phase-6f-new-recipes-import-pack.json
+functions/data/recipe-inventory/phase-6g-image-attributions.json
+
+# Local development artifacts
+.playwright-mcp/
+functions/test_debug.js
+
