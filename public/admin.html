@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F6F1E8" />
+  <title>FOODWAYS | Admin</title>
+  <link rel="icon" type="image/png" href="/images/favicon.ico" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+</head>
+
+<body class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+  <header id="navbar-container"></header>
+
+  <main id="main-content" class="fw-container py-10">
+    <div class="grid gap-4 sm:grid-cols-[1fr_2fr] lg:grid-cols-[1fr_2fr_1fr]">
+      <div>
+        <a href="/" class="inline-block font-display text-5xl leading-none tracking-[-0.04em] text-ink dark:text-shell">
+          FOODWAYS
+        </a>
+        <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.24em] text-clay dark:text-saffron">
+          An Independent Food Journal
+        </p>
+      </div>
+
+      <div class="flex items-center justify-end gap-4">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="border border-ink/20 bg-paper px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell"
+          aria-label="Toggle dark mode"
+        >
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+          <span>Dark</span>
+        </button>
+
+        <button
+          id="logout-btn"
+          type="button"
+          class="fw-button-ghost text-sm"
+          aria-label="Sign out"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <section class="mt-10 border-t border-ink/15 bg-paper dark:border-shell/15 dark:bg-night">
+    <div class="fw-container py-6">
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <h2 class="fw-kicker">Quick navigation</h2>
+          <ul class="space-y-2 text-sm text-ink/60 dark:text-shell/60">
+            <li><a href="/admin" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Dashboard</a></li>
+            <li><a href="/admin/articles" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Articles</a></li>
+            <li><a href="/admin/media" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Media</a></li>
+            <li><a href="/admin/contributors" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Contributors</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <ul class="space-y-2 text-sm text-ink/60 dark:text-shell/60">
+            <li><a href="/admin/topics" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Topics</a></li>
+            <li><a href="/admin/tags" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Tags</a></li>
+            <li><a href="/admin/collections" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Collections</a></li>
+            <li><a href="/admin/recipes" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Recipe moderation</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <ul class="space-y-2 text-sm text-ink/60 dark:text-shell/60">
+            <li><a href="/admin/comments" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Comments</a></li>
+            <li><a href="/admin/contacts" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Inbox</a></li>
+            <li><a href="/admin/users" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Users</a></li>
+            <li><a href="/admin/audit" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Audit</a></li>
+            <li><a href="/admin/settings" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Settings</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="dynamic-footer"></footer>
+
+  <script src="/js/config.js" defer></script>
+  <script src="/js/navbar.js" defer></script>
+  <script src="/js/sidebar.js" defer></script>
+  <script src="/js/footer.js" defer></script>
+  <script src="/js/darkmode.js" defer></script>
+</body>
+</html>
