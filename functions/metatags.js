@@ -3,7 +3,7 @@ module.exports = {
     title: "FOODWAYS | An Independent Food Journal",
     description:
       "Stories behind what we eat. FOODWAYS is a global food journal covering food history, culinary cultures, ingredients, people, food systems and recipes, with Nigeria at the centre of its attention.",
-    image: "https://praroz.onrender.com/images/thumbnail/og.webp",
+    image: "/images/foodways-og-image.jpg",
   },
 
   explore: {
