@@ -1,42 +1,117 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PraRoz Admin | Login</title>
+  <meta name="theme-color" content="#F6F1E8" />
+  <title>FOODWAYS | Editorial Login</title>
+  <link rel="icon" type="image/png" href="/images/favicon.ico" />
   <link rel="stylesheet" href="/css/styles.css" />
-<link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+  <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
 </head>
-<body class="min-h-screen bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-6">
-  <div class="w-full max-w-md">
-    <div class="text-center mb-8">
-      <div class="mx-auto w-20 h-20 rounded-full bg-emerald-600 flex items-center justify-center shadow-xl">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v18m9-9H3"/>
-        </svg>
+
+<body class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+  <main id="main-content" class="fw-container flex min-h-screen max-w-5xl flex-col justify-center py-12">
+    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+      <div>
+        <a href="/" class="font-display text-5xl font-medium leading-none tracking-[-0.04em] text-ink dark:text-shell">
+          FOODWAYS
+        </a>
+        <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.24em] text-clay dark:text-saffron">
+          An Independent Food Journal
+        </p>
+        <h1 class="mt-12 max-w-md font-display text-5xl font-medium leading-[0.95] tracking-[-0.03em] text-ink dark:text-shell">
+          Editorial desk.
+        </h1>
+        <p class="mt-5 max-w-md text-base leading-8 text-ink/65 dark:text-shell/65">
+          Sign in to manage articles, media, contributors and the FOODWAYS publishing workflow.
+        </p>
       </div>
-      <h1 class="mt-5 text-3xl font-bold text-slate-800 dark:text-white">PraRoz Recipes</h1>
-      <p class="text-slate-500 dark:text-slate-400 mt-2">Admin dashboard login</p>
-    </div>
 
-    <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-8 border border-slate-200 dark:border-slate-700">
-      <form id="login-form" class="space-y-6">
-        <div>
-          <label class="block text-sm font-medium mb-2">Password</label>
-          <div class="relative">
-            <input id="password" type="password" required placeholder="Enter admin password" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 pr-12 outline-none focus:ring-2 focus:ring-emerald-500" />
-            <button type="button" id="togglePassword" class="absolute right-3 top-3 text-slate-500">👁</button>
+      <div class="border-t border-ink/15 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0 dark:border-shell/15">
+        <form id="login-form" class="space-y-6">
+          <div>
+            <label for="email" class="fw-meta">Email address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="username"
+              placeholder="editor@example.com"
+              class="fw-input mt-2"
+            />
+            <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-ink/45 dark:text-shell/45">
+              Leave blank for the legacy administrator password.
+            </p>
           </div>
-        </div>
-        <button id="loginBtn" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 transition text-white font-semibold py-3" type="submit">Login</button>
-      </form>
-    </div>
-  </div>
 
-  <div id="toast" class="hidden fixed top-5 right-5 bg-rose-600 text-white px-5 py-3 rounded-xl shadow-lg"></div>
+          <div>
+            <label for="password" class="fw-meta">Password</label>
+            <div class="relative mt-2">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                class="fw-input pr-16"
+              />
+              <button
+                type="button"
+                id="togglePassword"
+                class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.14em] text-ink/50 hover:text-clay dark:text-shell/50 dark:hover:text-saffron"
+                aria-label="Show password"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <p id="login-status" class="min-h-5 text-sm" role="status" aria-live="polite"></p>
+
+          <button id="loginBtn" type="submit" class="fw-button w-full">
+            <i class="fa-solid fa-arrow-right-to-bracket" aria-hidden="true"></i>
+            Sign in
+          </button>
+        </form>
+
+        <form id="password-change-form" class="hidden space-y-6" novalidate>
+          <div>
+            <p class="fw-meta text-clay dark:text-saffron">Password change required</p>
+            <p class="mt-3 text-sm leading-7 text-ink/68 dark:text-shell/68">
+              Set a new password before continuing to your workspace.
+            </p>
+          </div>
+          <div>
+            <label for="current-password" class="fw-meta">Current password</label>
+            <input id="current-password" name="current-password" type="password" autocomplete="current-password" required class="fw-input mt-2" />
+          </div>
+          <div>
+            <label for="new-password" class="fw-meta">New password</label>
+            <input id="new-password" name="new-password" type="password" autocomplete="new-password" required class="fw-input mt-2" />
+            <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.14em] text-ink/45 dark:text-shell/45">
+              Minimum 12 characters, including a letter and a number.
+            </p>
+          </div>
+          <div>
+            <label for="confirm-password" class="fw-meta">Confirm new password</label>
+            <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" required class="fw-input mt-2" />
+          </div>
+          <p id="password-change-status" class="min-h-5 text-sm" role="status" aria-live="polite"></p>
+          <button id="passwordChangeBtn" type="submit" class="fw-button w-full">
+            Update password
+          </button>
+        </form>
+
+        <p class="mt-8 border-t border-ink/15 pt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink/45 dark:border-shell/15 dark:text-shell/45">
+          <a href="/" class="underline decoration-ink/20 underline-offset-4 hover:text-clay dark:hover:text-saffron">Return to FOODWAYS</a>
+        </p>
+      </div>
+    </div>
+  </main>
 
   <script src="/js/config.js"></script>
-  <script src="js/admin/login.js">  </script>
+  <script src="/js/admin/login.js"></script>
 </body>
 </html>
-

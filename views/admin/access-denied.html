@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F6F1E8" />
+  <title>FOODWAYS | Access restricted</title>
+  <link rel="icon" type="image/png" href="/images/favicon.ico" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body class="min-h-screen bg-paper text-ink antialiased">
+  <main class="mx-auto flex min-h-screen w-full max-w-4xl flex-col justify-center px-6 py-16 sm:px-8">
+    <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-clay">FOODWAYS</p>
+    <p class="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-ink/55">403 · Access Restricted</p>
+    <div class="mt-8 border-t border-ink/15 pt-8">
+      <h1 class="max-w-3xl font-display text-5xl font-medium leading-[0.95] tracking-[-0.03em] text-ink sm:text-6xl">
+        This workspace isn&rsquo;t available to your account.
+      </h1>
+      <p class="mt-6 max-w-2xl text-base leading-8 text-ink/68">
+        You are signed in, but this area is outside your current access.
+      </p>
+      <p class="mt-3 max-w-2xl text-base leading-8 text-ink/68">
+        Please return to a workspace available to your account.
+      </p>
+    </div>
+
+    <div class="mt-10 flex flex-wrap items-center gap-4 border-t border-ink/15 pt-6">
+      <a id="return-link" href="/adminLogin" class="fw-button">Return to my workspace</a>
+      <button id="signout-btn" type="button" class="fw-button-ghost">Sign out</button>
+    </div>
+
+    <p id="access-note" class="mt-8 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (function () {
+      const returnLink = document.getElementById('return-link');
+      const signoutBtn = document.getElementById('signout-btn');
+      const note = document.getElementById('access-note');
+
+      function destinationForRole(role) {
+        const map = {
+          administrator: '/admin',
+          editor: '/admin',
+          author: '/admin/articles',
+          contributor: '/admin/articles'
+        };
+        return map[role] || '/adminLogin';
+      }
+
+      async function resolveDestination() {
+        const token = localStorage.getItem('adminToken');
+        if (!token) {
+          if (returnLink) returnLink.href = '/adminLogin';
+          return;
+        }
+        try {
+          const res = await fetch('/api/admin/me', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          });
+          if (!res.ok) {
+            if (returnLink) returnLink.href = '/adminLogin';
+            return;
+          }
+          const data = await res.json().catch(() => null);
+          const role = data && data.data && data.data.role;
+          if (returnLink) returnLink.href = destinationForRole(role);
+        } catch (_) {
+          if (returnLink) returnLink.href = '/admin';
+        }
+      }
+
+      async function signOut() {
+        const token = localStorage.getItem('adminToken');
+        try {
+          if (token) {
+            await fetch('/api/admin/logout', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+          }
+        } catch (_) { /* best effort */ }
+        localStorage.removeItem('adminToken');
+        window.location.href = '/admin/logout';
+      }
+
+      if (signoutBtn) signoutBtn.addEventListener('click', signOut);
+      resolveDestination();
+    })();
+  </script>
+</body>
+</html>

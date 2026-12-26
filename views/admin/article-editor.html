@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F6F1E8" />
+  <title>FOODWAYS | Article Editor</title>
+  <link rel="icon" type="image/png" href="/images/favicon.ico" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+</head>
+
+<body data-active-page="articles" class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+  <div id="admin-shell"></div>
+
+  <main id="admin-main" class="fw-container py-10">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p id="editor-kicker" class="fw-kicker">New article</p>
+        <h1 id="editor-title" class="mt-3 font-display text-5xl font-medium tracking-[-0.03em]">Untitled.</h1>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <a href="/admin/articles" class="fw-button-ghost">Back</a>
+        <button id="preview-btn" type="button" class="fw-button-ghost">Preview</button>
+        <button id="save-btn" type="button" class="fw-button">Save draft</button>
+      </div>
+    </div>
+
+    <div class="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <p id="save-status" class="fw-meta" role="status" aria-live="polite">New draft · not saved</p>
+      <p id="reading-meta" class="fw-meta">0 words · 0 min read</p>
+    </div>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <form id="article-form" class="space-y-10">
+        <section class="border-t border-ink/15 pt-8 dark:border-shell/15">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="font-display text-3xl font-medium tracking-[-0.02em]">The article</h2>
+            <span class="fw-meta">01</span>
+          </div>
+
+          <div class="mt-6 space-y-6">
+            <div>
+              <label for="title" class="fw-meta">Title</label>
+              <input id="title" name="title" type="text" required maxlength="200" class="fw-input mt-2" />
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div>
+                <label for="slug" class="fw-meta">Slug</label>
+                <input id="slug" name="slug" type="text" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" class="fw-input mt-2" />
+              </div>
+
+              <div>
+                <label for="format" class="fw-meta">Format</label>
+                <select id="format" name="format" required class="fw-select fw-input mt-2">
+                  <option value="feature">Feature</option>
+                  <option value="food_history">Food history</option>
+                  <option value="cultural_feature">Cultural feature</option>
+                  <option value="ingredient_guide">Ingredient guide</option>
+                  <option value="interview">Interview</option>
+                  <option value="explainer">Explainer</option>
+                  <option value="essay">Essay</option>
+                  <option value="recipe_story">Recipe story</option>
+                  <option value="photo_essay">Photo essay</option>
+                  <option value="news">News</option>
+                  <option value="opinion">Opinion</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="dek" class="fw-meta">Dek</label>
+              <textarea id="dek" name="dek" rows="2" maxlength="300" class="fw-input mt-2 resize-y"></textarea>
+            </div>
+
+            <div>
+              <label for="excerpt" class="fw-meta">Excerpt</label>
+              <textarea id="excerpt" name="excerpt" rows="3" maxlength="500" class="fw-input mt-2 resize-y"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="border-t border-ink/15 pt-8 dark:border-shell/15">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="font-display text-3xl font-medium tracking-[-0.02em]">People &amp; taxonomy</h2>
+            <span class="fw-meta">02</span>
+          </div>
+
+          <div class="mt-6 grid gap-6 sm:grid-cols-2">
+            <div>
+              <label for="author_ids" class="fw-meta">Authors</label>
+              <select id="author_ids" name="author_ids" multiple size="5" class="fw-input mt-2"></select>
+            </div>
+
+            <div>
+              <label for="topic_ids" class="fw-meta">Topics</label>
+              <select id="topic_ids" name="topic_ids" multiple size="5" class="fw-input mt-2"></select>
+            </div>
+
+            <div>
+              <label for="tag_ids" class="fw-meta">Tags</label>
+              <select id="tag_ids" name="tag_ids" multiple size="5" class="fw-input mt-2"></select>
+            </div>
+
+            <div>
+              <label for="collection_ids" class="fw-meta">Collections</label>
+              <select id="collection_ids" name="collection_ids" multiple size="5" class="fw-input mt-2"></select>
+            </div>
+          </div>
+        </section>
+
+        <section class="border-t border-ink/15 pt-8 dark:border-shell/15">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="font-display text-3xl font-medium tracking-[-0.02em]">The body</h2>
+            <span class="fw-meta">03</span>
+          </div>
+
+          <div id="blocks" class="mt-6 space-y-5"></div>
+
+          <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div class="flex-1">
+              <label for="block-type" class="fw-meta">Add a block</label>
+              <select id="block-type" class="fw-select fw-input mt-2">
+                <option value="paragraph">Paragraph</option>
+                <option value="heading">Heading</option>
+                <option value="image">Image</option>
+                <option value="pull_quote">Pull quote</option>
+                <option value="quote">Quote</option>
+                <option value="list">List</option>
+                <option value="embed">Embed</option>
+                <option value="recipe_link">Recipe link</option>
+                <option value="footnote">Footnote</option>
+                <option value="divider">Divider</option>
+              </select>
+            </div>
+            <button id="add-block" type="button" class="fw-button-ghost">Add block</button>
+          </div>
+        </section>
+
+        <section class="border-t border-ink/15 pt-8 dark:border-shell/15">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="font-display text-3xl font-medium tracking-[-0.02em]">Presentation</h2>
+            <span class="fw-meta">04</span>
+          </div>
+
+          <div class="mt-6 grid gap-6 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <div id="hero-media-picker"></div>
+              <input type="hidden" id="hero_media_id" name="hero_media_id" value="" />
+            </div>
+
+            <div>
+              <label for="editorial_rank" class="fw-meta">Editorial rank</label>
+              <input id="editorial_rank" name="editorial_rank" type="number" value="0" class="fw-input mt-2" />
+            </div>
+          </div>
+
+          <label class="mt-5 flex items-center gap-3 text-sm">
+            <input id="is_featured" name="is_featured" type="checkbox" class="h-4 w-4 accent-clay dark:accent-saffron" />
+            Featured article
+          </label>
+        </section>
+
+        <section class="border-t border-ink/15 pt-8 dark:border-shell/15">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="font-display text-3xl font-medium tracking-[-0.02em]">SEO</h2>
+            <span class="fw-meta">05</span>
+          </div>
+
+          <div class="mt-6 space-y-6">
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div>
+                <label for="seo_title" class="fw-meta">SEO title</label>
+                <input id="seo_title" name="seo_title" type="text" maxlength="70" class="fw-input mt-2" />
+              </div>
+              <div>
+                <label for="canonical_url" class="fw-meta">Canonical URL</label>
+                <input id="canonical_url" name="canonical_url" type="url" class="fw-input mt-2" />
+              </div>
+            </div>
+
+            <div>
+              <label for="seo_description" class="fw-meta">SEO description</label>
+              <textarea id="seo_description" name="seo_description" rows="3" maxlength="180" class="fw-input mt-2 resize-y"></textarea>
+            </div>
+
+            <div class="sm:col-span-2">
+              <div id="social-image-picker"></div>
+              <input type="hidden" id="social_image_url" name="social_image_url" value="" />
+            </div>
+
+            <div>
+              <label for="editorial_notes" class="fw-meta">Internal notes</label>
+              <textarea id="editorial_notes" name="editorial_notes" rows="4" class="fw-input mt-2 resize-y"></textarea>
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <aside class="space-y-10">
+        <section class="border-t border-ink/15 pt-5 dark:border-shell/15">
+          <h2 class="fw-kicker">Workflow</h2>
+          <dl class="mt-4 space-y-3 text-sm">
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-ink/55 dark:text-shell/55">Status</dt>
+              <dd id="workflow-status" class="font-mono text-[9px] uppercase tracking-[0.14em]">New</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-ink/55 dark:text-shell/55">Revision</dt>
+              <dd id="workflow-revision" class="font-mono text-[9px] uppercase tracking-[0.14em]">0</dd>
+            </div>
+          </dl>
+
+          <div class="mt-5 space-y-3">
+            <div>
+              <label for="workflow-note" class="fw-meta">Review note</label>
+              <textarea id="workflow-note" rows="3" class="fw-input mt-2 resize-y"></textarea>
+            </div>
+
+            <div>
+              <label for="schedule-at" class="fw-meta">Schedule at</label>
+              <input id="schedule-at" type="datetime-local" class="fw-input mt-2" />
+            </div>
+
+            <div id="workflow-actions" class="flex flex-wrap gap-2"></div>
+          </div>
+        </section>
+
+        <section class="border-t border-ink/15 pt-5 dark:border-shell/15">
+          <div class="flex items-center justify-between gap-4">
+            <h2 class="fw-kicker">Revisions</h2>
+            <button id="refresh-revisions" type="button" class="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/45 hover:text-clay dark:text-shell/45 dark:hover:text-saffron">Refresh</button>
+          </div>
+          <div id="revisions-list" class="mt-4 space-y-3 text-sm">
+            <p class="text-ink/50 dark:text-shell/50">No revisions yet.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div id="preview-modal" class="fixed inset-0 z-[90] hidden items-start justify-center overflow-y-auto fw-popover fw-interactive-surface p-4 sm:p-8" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+    <div class="w-full max-w-4xl border border-fw-border fw-interactive-surface p-5 sm:p-8">
+      <div class="flex items-center justify-between gap-4 border-b border-ink/15 pb-4 dark:border-shell/15">
+        <h2 id="preview-title" class="font-display text-3xl font-medium tracking-[-0.02em]">Preview</h2>
+        <button id="close-preview" type="button" class="fw-button-ghost">Close</button>
+      </div>
+      <div id="preview-content" class="mt-8"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(92vw,24rem)] flex-col gap-3"></div>
+  <div id="modal-root"></div>
+
+  <script src="/js/config.js"></script>
+  <script src="/js/admin/api.js"></script>
+  <script src="/js/admin/ui.js"></script>
+  <script src="/js/admin/auth.js"></script>
+  <script src="/js/admin/shell.js"></script>
+  <script src="/js/admin/app.js"></script>
+  <script src="/js/admin/media-library-modal.js"></script>
+  <script src="/js/admin/image-source-picker.js"></script>
+  <script src="/js/admin/article-editor.js"></script>
+</body>
+</html>
