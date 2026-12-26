@@ -1,451 +1,182 @@
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
     const container = document.getElementById("navbar-container");
 
     if (!container) return;
 
-    try {
-        const res = await fetch(`${window.API_BASE_URL}/data/contents`, {
-            headers: {
-                "x-api-key": "yemite01"
-            }
-        });
+    const navLinks = [
+        { label: "Home", href: "/" },
+        { label: "Explore", href: "/explore" },
+        { label: "Discover", href: "/discover" },
+        { label: "Journal", href: "/articles" },
+        { label: "About", href: "/about" },
+        { label: "Contact", href: "/contact" }
+    ];
 
-        const activeClasses = `
-        relative
-        text-orange-500
-        font-semibold
-        transition-all
-        duration-300
-        after:absolute
-        after:left-0
-        after:-bottom-2
-        after:h-[2px]
-        after:w-full
-        after:bg-orange-500
-        `;
-        
-        const normalClasses = `
-        relative
-        text-slate-700
-        dark:text-slate-200
-        font-medium
-        transition-all
-        duration-300
-        hover:text-orange-500
-        hover:-translate-y-0.5
-        `;
+    const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
 
-        const data = await res.json();
+    const isActive = (href) => {
+        const path = (href || "").replace(/\/+$/, "") || "/";
+        if (path === "/") return currentPath === "/";
+        if (path === "/explore") {
+            return currentPath === "/explore"
+                || currentPath.startsWith("/recipes/")
+                || /^\/category\/(appetizers|burgers|desserts|pasta|pizza|salads|desserts-baking|burgers-sandwiches|pasta-noodles|rice-grains|soups-stews|snacks-small-chops|main-dishes|breakfast|drinks)$/.test(currentPath);
+        }
+        if (path === "/discover") {
+            return currentPath === "/discover"
+                || currentPath === "/topics"
+                || currentPath.startsWith("/topics/")
+                || currentPath === "/contributors"
+                || currentPath.startsWith("/contributors/")
+                || currentPath === "/collections"
+                || currentPath.startsWith("/collections/");
+        }
+        if (path === "/articles") {
+            return currentPath === "/articles"
+                || currentPath.startsWith("/articles/");
+        }
+        return currentPath === path;
+    };
 
-        const currentPage = window.location.pathname;
-
-        const navLinks = data.navbar.links
-            .map(link => {
-        
-                const normalizedCurrent =
-                    currentPage !== "/" && currentPage.endsWith("/")
-                        ? currentPage.slice(0, -1)
-                        : currentPage;
-        
-                const normalizedLink =
-                    link.url !== "/" && link.url.endsWith("/")
-                        ? link.url.slice(0, -1)
-                        : link.url;
-        
-                const active = normalizedCurrent === normalizedLink;
-        
-                return `
-                    <li>
-                        <a
-                            href="${link.url}"
-                            class="${
-                                active
-                                    ? activeClasses
-                                    : normalClasses
-                            }"
-                        >
-                            ${
-                                active
-                                    ? `<i class="${link.icon} mr-2"></i>`
-                                    : ""
-                            }
-                            ${link.name}
-                        </a>
-                    </li>
-                `;
-            })
-            .join("");
-
-            const sidebarLinks = data.navbar.links
-                .map(link => {
-            
-                    const normalizedCurrent =
-                        currentPage !== "/" && currentPage.endsWith("/")
-                            ? currentPage.slice(0, -1)
-                            : currentPage;
-            
-                    const normalizedLink =
-                        link.url !== "/" && link.url.endsWith("/")
-                            ? link.url.slice(0, -1)
-                            : link.url;
-            
-                    const active = normalizedCurrent === normalizedLink;
-            
-                    return `
-                        <a
-                            href="${link.url}"
-                            class="
-                                flex
-                                items-center
-                                gap-4
-                                rounded-xl
-                                px-4
-                                py-4
-                                transition-all
-                                duration-300
-                                ${
-                                    active
-                                        ? "bg-orange-500 text-white"
-                                        : "text-slate-700 dark:text-slate-200 hover:bg-orange-500 hover:text-white hover:translate-x-2"
-                                }
-                            "
-                        >
-                            <i class="${link.icon} w-5"></i>
-                            ${link.name}
-                        </a>
-                    `;
-                })
-                .join("");
-
-        container.innerHTML = `
-
-            <nav
-                class="
-                max-w-screen
-                relative
-                flex
-                items-start
-                justify-center
-                flex-wrap
-
-                z-1002
-
-                bg-white/90
-                dark:bg-slate-900/90
-
-                border-b
-                border-slate-200
-                dark:border-slate-700
-
-                shadow-lg
-
-                transition-all
-                duration-300
-
-                h-fit
-                max-h-fit
-
-                lg:flex-col
-                lg:p-10
-                lg:justify-center
-
-                md:flex-col
-                md:p-2
-            ">
-
-                <div
-                    class="
-                    max-w-7xl
-                    mx-auto
-                    h-20
-                    px-6
-                    flex
-                    items-center
-                    justify-between
-                ">
-
+    const desktopLinks = navLinks
+        .map((link) => {
+            const active = isActive(link.href);
+            return `
+                <li>
                     <a
-                        href="/"
-                        class="
-                        flex
-                        items-center
-                        gap-3
-                        group
-                    ">
+                        href="${link.href}"
+                        class="fw-nav-link ${active ? "text-clay dark:text-saffron" : ""}"
+                        ${active ? 'aria-current="page"' : ""}
+                    >
+                        ${link.label}
+                    </a>
+                </li>
+            `;
+        })
+        .join("");
 
-                        <img
-                            id="nav-logo"
-                            src="/images/logo.webp"
-                            alt="PraRoz™ Logo"
-                            class="
-                            w-14
-                            transition-transform
-                            duration-300
-                            group-hover:scale-110
+    const sidebarLinks = navLinks
+        .map((link) => {
+            const active = isActive(link.href);
+            return `
+            <li>
+                <a
+                    href="${link.href}"
+                    class="flex items-center justify-between border-b border-ink/15 py-4 font-display text-2xl transition-colors hover:text-clay dark:border-shell/15 dark:hover:text-saffron ${active ? "text-clay dark:text-saffron" : "text-ink dark:text-shell"}"
+                    ${active ? 'aria-current="page"' : ""}
+                >
+                    ${link.label}
+                    <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                </a>
+            </li>
+        `;
+        })
+        .join("");
 
-                            bg-slate-900/90
-                        ">
+    const main = document.querySelector("main");
+    if (main && !main.id) main.id = "main-content";
+    const mainId = main?.id || "main-content";
 
-                        <div>
+    container.innerHTML = `
+        <a
+            href="#${mainId}"
+            class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-ink focus:px-4 focus:py-3 focus:font-mono focus:text-[10px] focus:uppercase focus:tracking-[0.18em] focus:text-paper dark:focus:bg-shell dark:focus:text-night"
+        >
+            Skip to content
+        </a>
 
-                            <h2
-                                class="
-                                text-2xl
-                                font-bold
-                                tracking-wide
-                                text-orange-500
-                            ">
-                                PraRoz
-                            </h2>
+        <nav class="relative z-40 bg-paper text-ink dark:bg-night dark:text-shell" aria-label="Primary navigation">
+            <div class="fw-container">
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-5 sm:py-6">
+                    <p class="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-ink/60 md:block dark:text-shell/60">
+                        An Independent Food Journal
+                    </p>
 
-                            <p
-                                class="
-                                text-xs
-                                text-slate-500
-                                dark:text-slate-400
-                                tracking-wider
-                                uppercase
-                            ">
-                                Recipes Made Simple
-                            </p>
-
-                        </div>
-
+                    <a href="/" class="justify-self-center text-center">
+                        <span class="block font-display text-5xl font-medium leading-none tracking-[-0.04em] text-ink sm:text-6xl dark:text-shell">
+                            FOODWAYS
+                        </span>
+                        <span class="mt-2 block font-mono text-[9px] uppercase tracking-[0.24em] text-clay md:hidden dark:text-saffron">
+                            An Independent Food Journal
+                        </span>
                     </a>
 
-                    <ul
-                        id="nav-links"
-                        class="
-                        hidden
-                        lg:flex
-                        items-center
-                        gap-8
-                    ">
-
-                        ${navLinks}
-
-                    </ul>
-
-                    <button
-                        id="menuBtn"
-                        class="
-                        absolute
-                        top-5
-                        right-5
-
-                        z-50
-
-                        h-11
-                        w-11
-
-                        flex
-                        items-center
-                        justify-center
-
-                        rounded-xl
-
-                        bg-white
-                        dark:bg-slate-800
-
-                        border
-                        border-slate-300
-                        dark:border-slate-700
-
-                        shadow-md
-
-                        transition-all
-                        duration-300
-
-                        hover:bg-orange-500
-                        hover:text-white
-                        hover:scale-105
-
-                        cursor-pointer
-                        "
-                        aria-label="Toggle Menu"
-                    >
-
-                        <i
-                            id="menuIcon"
-                            class="fas fa-bars text-lg">
-                        </i>
-
-                    </button>
-
+                    <div class="flex items-center justify-end gap-4">
+                        <a href="/submit" class="hidden fw-button-ghost md:inline-flex" aria-label="Submit a recipe">
+                            Submit a recipe
+                        </a>
+                        <button
+                            id="menuBtn"
+                            type="button"
+                            class="inline-flex items-center gap-2 border border-ink/25 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.18em] lg:hidden dark:border-shell/25"
+                            aria-label="Open menu"
+                            aria-controls="sidebar"
+                            aria-expanded="false"
+                        >
+                            Menu
+                            <i id="menuIcon" class="fa-solid fa-bars text-xs" aria-hidden="true"></i>
+                        </button>
+                    </div>
                 </div>
 
-<aside
-id="sidebar"
-class="
-fixed
-top-0
-right-0
+                <div class="hidden items-center justify-between border-t border-ink/15 py-3 lg:flex dark:border-shell/15">
+                    <ul class="flex items-center gap-8">
+                        ${desktopLinks}
+                    </ul>
+                    <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50 dark:text-shell/50">
+                        Stories behind what we eat.
+                    </p>
+                </div>
+            </div>
 
-h-screen
-w-72
+            <div
+                id="sidebar-backdrop"
+                class="fixed inset-0 z-[75] hidden bg-ink/40"
+                aria-hidden="true"
+            ></div>
 
-translate-x-full
+            <aside
+                id="sidebar"
+                class="fw-sidebar"
+                aria-label="Mobile navigation"
+                aria-hidden="true"
+            >
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <a href="/" class="block font-display text-4xl leading-none tracking-[-0.04em]">
+                            FOODWAYS
+                        </a>
+                        <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.22em] text-clay dark:text-saffron">
+                            An Independent Food Journal
+                        </p>
+                    </div>
 
-transition-transform
-duration-300
+                    <button
+                        id="closeMenuBtn"
+                        type="button"
+                        class="flex h-10 w-10 items-center justify-center border border-ink/20 dark:border-shell/20"
+                        aria-label="Close menu"
+                    >
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
 
-bg-white
-dark:bg-slate-900
+                <nav class="mt-10" aria-label="Mobile primary navigation">
+                    <ul>
+                        ${sidebarLinks}
+                    </ul>
+                </nav>
 
-border-l
-border-slate-700/20
+                <a href="/submit" class="fw-button mt-8 w-full">
+                    Submit a recipe
+                </a>
 
-shadow-2xl
+                <p class="mt-10 font-mono text-[10px] uppercase leading-6 tracking-[0.16em] text-ink/50 dark:text-shell/50">
+                    Stories behind what we eat.
+                </p>
+            </aside>
+        </nav>
+    `;
 
-overflow-y-auto
-
-">
-
-<div
-class="
-flex
-justify-center
-items-center
-py-8
-border-b
-border-slate-200
-dark:border-slate-700
-bg-linear-to-r
-from-orange-500
-to-orange-600
-">
-
-<img
-
-id="sidebar-logo"
-
-src="/images/logo.webp"
-
-alt="PraRoz™ Logo"
-
-class="w-24">
-
-</div>
-
-<div class="p-5 space-y-2">
-
-${sidebarLinks}
-
-<hr class="my-4 border-slate-200 dark:border-slate-700">
-
-<a
-href="#"
-class="
-flex
-items-center
-gap-4
-rounded-xl
-px-4
-py-4
-font-medium
-text-slate-700
-dark:text-slate-200
-transition-all
-duration-300
-hover:bg-orange-500
-hover:text-white
-hover:translate-x-2
-">
-<i class="fas fa-circle-play w-5"></i>
-WATCH VIDEO
-
-</a>
-
-<a
-href="#"
-class="
-flex
-items-center
-gap-4
-rounded-xl
-px-4
-py-4
-font-medium
-text-slate-700
-dark:text-slate-200
-transition-all
-duration-300
-hover:bg-orange-500
-hover:text-white
-hover:translate-x-2
-">
-
-<i class="fas fa-utensils w-5"></i>
-
-BASIC SKILLS
-
-</a>
-
-<a
-href="#"
-class="
-flex
-items-center
-gap-4
-rounded-xl
-px-4
-py-4
-font-medium
-text-slate-700
-dark:text-slate-200
-transition-all
-duration-300
-hover:bg-orange-500
-hover:text-white
-hover:translate-x-2
-">
-
-<i class="fas fa-book-open w-5"></i>
-
-LEARN MORE
-
-</a>
-
-<a
-href="/submit"
-class="
-flex
-items-center
-gap-4
-rounded-xl
-px-4
-py-4
-font-medium
-text-white
-bg-orange-500
-transition-all
-duration-300
-hover:bg-orange-600
-hover:translate-x-2
-">
-
-<i class="fas fa-plus-circle w-5"></i>
-
-SUBMIT YOUR RECIPE
-
-</a>
-
-</div>
-
-</aside>
-
-</nav>
-`;
-        /*
-            sidebar.js already waits for DOMContentLoaded,
-            so we manually dispatch another event after
-            inserting the navbar.
-        */
-        document.dispatchEvent(new Event("navbarLoaded"));
-
-    } catch (err) {
-
-        console.error("Navbar failed:", err);
-
-    }
+    document.dispatchEvent(new Event("navbarLoaded"));
 });

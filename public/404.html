@@ -1,70 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>404 - PraRoz Recipes</title>
 
-    <link rel="stylesheet" href="/css/styles.css" />
-    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F6F1E8">
+    <title>404 - FOODWAYS</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    <link rel="icon" type="image/png" href="/images/favicon.ico">
+</head>
 
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Tangerine:wght@700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-
-  <body class="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+<body class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
     <header id="navbar-container"></header>
 
-    <main class="relative mx-auto max-w-6xl px-5 py-16 lg:px-8">
-      <!-- Background Blurs -->
-      <div class="absolute left-0 top-0 h-72 w-72 rounded-full bg-orange-400/20 blur-3xl pointer-events-none"></div>
-      <div class="absolute right-0 bottom-0 h-72 w-72 rounded-full bg-yellow-300/20 blur-3xl pointer-events-none"></div>
+    <main id="main-content" class="flex-1">
+        <section class="fw-container py-16 sm:py-24 lg:py-32">
+            <p class="fw-kicker">404 · Page not found</p>
 
-      <section class="relative overflow-hidden rounded-4xl bg-linear-to-r from-orange-500 via-orange-600 to-red-500 px-8 py-14 text-center text-white shadow-2xl">
-        <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-white/20 text-5xl backdrop-blur">
-          <i class="fas fa-triangle-exclamation"></i>
-        </div>
+            <div class="mt-5 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+                <h1 class="max-w-3xl font-display text-6xl font-medium leading-[0.9] tracking-[-0.04em] text-ink sm:text-7xl lg:text-8xl dark:text-shell">
+                    This page is off the table.
+                </h1>
 
-        <h1 class="mt-8 text-5xl font-bold">404</h1>
-        <p class="mx-auto mt-4 max-w-2xl text-lg leading-8 text-orange-100">
-          The page you’re looking for can’t be found.
-        </p>
+                <div class="max-w-md">
+                    <p class="text-base leading-8 text-ink/65 dark:text-shell/65">
+                        The page you are looking for could not be found. It may have moved, been renamed, or never existed.
+                    </p>
 
-        <div class="mt-10 flex flex-col items-center gap-4">
-          <a
-            href="/"
-            class="inline-flex items-center gap-3 rounded-2xl bg-white px-8 py-4 text-xl font-bold text-orange-600 shadow-xl transition hover:scale-105 hover:shadow-orange-500/40"
-          >
-            <i class="fas fa-house"></i>
-            Go Home
-          </a>
+                    <div class="mt-7 flex flex-wrap gap-4">
+                        <a href="/" class="fw-button">Go home</a>
+                        <a href="/explore" class="fw-button-ghost">Browse recipes</a>
+                    </div>
+                </div>
+            </div>
 
-          <a
-            href="/explore"
-            class="inline-flex items-center gap-3 rounded-2xl border border-white/30 bg-white/10 px-8 py-4 text-xl font-bold text-white shadow-lg transition hover:bg-white/15 hover:scale-105"
-          >
-            <i class="fas fa-utensils"></i>
-            Browse Recipes
-          </a>
-
-          <p class="mt-2 max-w-2xl text-sm text-orange-100/90">
-            If you think this is a mistake, contact
-            <a href="mailto:support@praroz.com" class="underline underline-offset-4">support</a>.
-          </p>
-        </div>
-      </section>
+            <div class="mt-14 border-t border-ink/15 pt-5 dark:border-shell/15">
+                <p class="fw-meta">
+                    Looking for something specific? <a href="/contact" class="text-clay underline decoration-clay/30 underline-offset-4 dark:text-saffron">Contact FOODWAYS</a>.
+                </p>
+            </div>
+        </section>
     </main>
 
-    <footer id="dynamic-footer"></footer>
+    <button
+        id="theme-toggle"
+        type="button"
+        class="fixed bottom-5 right-5 z-50 border border-ink/20 bg-paper px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell"
+        aria-label="Toggle dark mode">
+        Dark
+    </button>
 
-    <script src="/js/config.js"></script>
-    <script src="/js/project.js" defer></script>
+    <div id="dynamic-footer"></div>
+
+    <script src="/js/config.js" defer></script>
     <script src="/js/navbar.js" defer></script>
     <script src="/js/sidebar.js" defer></script>
     <script src="/js/footer.js" defer></script>
     <script src="/js/darkmode.js" defer></script>
-  </body>
-</html>
+</body>
 
+</html>

@@ -1,171 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>PRAROZ™ | CONTACT US</title>
-        <link rel="stylesheet" type="text/css" href="/css/styles.css">
-         
-         
-         
-         
-        <link rel="stylesheet" type="text/css" href="/assets/fontawesome/css/all.min.css">
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css2?family=Tangerin&display=swap " rel="stylesheet">
-        <link rel="icon" type="image/png" href="/images/favicon.ico">
-    </head>
-    <body class="min-h-screen flex flex-col bg-stone-50 text-slate-800 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
 
-        <div class="background"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F1E8">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    <link rel="icon" type="image/png" href="/images/favicon.ico">
+</head>
 
-        <header id="navbar-container"></header>
+<body class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+    <header id="navbar-container"></header>
 
-        <main class="mx-auto w-full max-w-3xl px-6 py-12">
-        
-            <section class="rounded-3xl bg-white p-8 shadow-lg dark:bg-slate-800" data-reveal="up">
-        
-                <h1 class="mb-3 text-center text-4xl font-bold dark:text-white">
-                    Contact Us
+    <main id="main-content" class="flex-1">
+        <section class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container py-10 sm:py-14">
+                <p class="fw-kicker">Contact</p>
+                <h1 class="mt-4 max-w-3xl font-display text-5xl font-medium leading-[0.95] tracking-[-0.03em] text-ink sm:text-6xl dark:text-shell">
+                    Send a note.
                 </h1>
-        
-                <p class="mb-10 text-center text-gray-600 dark:text-gray-300">
-                    Have a question, recipe suggestion, feedback, or business enquiry?
-                    We'd love to hear from you.
+                <p class="mt-5 max-w-xl text-base leading-8 text-ink/65 dark:text-shell/65">
+                    Use this form for general questions, corrections, recipe-submission questions, business enquiries or advertising.
                 </p>
-        
-                <form
-                    id="contact-form"
-                    class="space-y-6"
-                >
-        
-                    <input
-                        id="name"
-                        name="name"
-                        type="text"
-                        required
-                        placeholder="Your Name"
-                        class="w-full rounded-xl border border-gray-300 bg-white p-4 outline-none transition focus:border-orange-500 dark:border-slate-700 dark:bg-slate-900"
-                    >
-        
-                    <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        required
-                        placeholder="Email Address"
-                        class="w-full rounded-xl border border-gray-300 bg-white p-4 outline-none transition focus:border-orange-500 dark:border-slate-700 dark:bg-slate-900"
-                    >
-        
-                    <div class="space-y-2">
-                        <label
-                            for="subject"
-                            class="block text-sm font-medium text-gray-700 dark:text-gray-300"
-                        >
-                            What can we help you with?
-                        </label>
-                    
-                        <select
-                            id="subject"
-                            name="subject"
-                            required
-                            class="
-                                w-full
-                                rounded-xl
-                                border
-                                border-gray-300
-                                bg-white
-                                p-4
-                                text-gray-900
-                                outline-none
-                                transition
-                                focus:border-orange-500
-                                focus:ring-2
-                                focus:ring-orange-200
-                    
-                                dark:border-slate-700
-                                dark:bg-slate-900
-                                dark:text-white
-                                dark:focus:ring-orange-900
-                            "
-                        >
+            </div>
+        </section>
+
+        <section class="fw-container py-10 lg:py-14">
+            <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_16rem]">
+                <form id="contact-form" class="space-y-6">
+                    <div class="grid gap-6 sm:grid-cols-2">
+                        <div>
+                            <label for="name" class="fw-meta">Your name</label>
+                            <input id="name" name="name" type="text" required placeholder="Your name" class="fw-input mt-2">
+                        </div>
+
+                        <div>
+                            <label for="email" class="fw-meta">Email address</label>
+                            <input id="email" name="email" type="email" required placeholder="you@example.com" class="fw-input mt-2">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="subject" class="fw-meta">What can we help you with?</label>
+                        <select id="subject" name="subject" required class="fw-select fw-input mt-2">
                             <option value="" selected disabled>Select a topic</option>
-                    
-                            <option value="recipe-request">
-                                🍽️ Recipe Request
-                            </option>
-                    
-                            <option value="report-error">
-                                🐞 Report an Error
-                            </option>
-                    
-                            <option value="recipe-submission">
-                                📝 Recipe Submission Question
-                            </option>
-                    
-                            <option value="business">
-                                🤝 Business Enquiry
-                            </option>
-                    
-                            <option value="advertising">
-                                📢 Advertising
-                            </option>
-                    
-                            <option value="other">
-                                💬 Other
-                            </option>
+                            <option value="recipe-request">Recipe request</option>
+                            <option value="report-error">Report an error</option>
+                            <option value="recipe-submission">Recipe submission question</option>
+                            <option value="business">Business enquiry</option>
+                            <option value="advertising">Advertising</option>
+                            <option value="other">Other</option>
                         </select>
                     </div>
-        
-                    <textarea
-                        id="message"
-                        name="message"
-                        rows="7"
-                        required
-                        placeholder="Write your message..."
-                        class="w-full resize-none rounded-xl border border-gray-300 bg-white p-4 outline-none transition focus:border-orange-500 dark:border-slate-700 dark:bg-slate-900"
-                    ></textarea>
-        
-                    <button
-                        id="sendBtn"
-                        disabled
-                        class="
-                            w-full
-                            rounded-xl
-                            bg-orange-500
-                            py-4
-                            font-semibold
-                            text-white
-                            transition
-        
-                            hover:bg-orange-600
-        
-                            disabled:cursor-not-allowed
-                            disabled:bg-gray-400
-                        "
-                    >
-                        Send Message
-                    </button>
-        
+
+                    <div>
+                        <label for="message" class="fw-meta">Message</label>
+                        <textarea id="message" name="message" rows="7" required placeholder="Write your message..." class="fw-input mt-2 resize-y"></textarea>
+                    </div>
+
+                    <div class="flex flex-col gap-4 border-t border-ink/15 pt-6 sm:flex-row sm:items-center sm:justify-between dark:border-shell/15">
+                        <button id="sendBtn" type="submit" disabled class="fw-button disabled:pointer-events-none disabled:opacity-40">
+                            <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+                            Send message
+                        </button>
+
+                        <p id="form-status" class="text-sm" role="status" aria-live="polite"></p>
+                    </div>
                 </form>
-        
-                <p
-                    id="form-status"
-                    class="mt-6 text-center text-sm"
-                ></p>
-        
-            </section>
-        
-        </main>
 
-        <footer id="dynamic-footer"></footer>
+                <aside class="lg:border-l lg:border-ink/15 lg:pl-8 dark:lg:border-shell/15">
+                    <h2 class="fw-kicker">Before sending</h2>
+                    <ul class="mt-4 space-y-3 text-sm leading-6 text-ink/60 dark:text-shell/60">
+                        <li>Choose the closest subject so the message reaches the right queue.</li>
+                        <li>Include the page or recipe name when reporting an error.</li>
+                        <li>Do not send passwords or sensitive personal information.</li>
+                    </ul>
+                </aside>
+            </div>
+        </section>
+    </main>
 
-        <script src="/js/config.js" defer></script>
-        <script src="/js/contact.js" defer></script>
-        <script src="/js/navbar.js" defer></script>
-        <script src="/js/sidebar.js" defer></script>
-        <script src="/js/footer.js" defer></script>
-        <script src="/js/darkmode.js" defer></script>
-        <script src="/js/reveal.js" defer></script>
+    <div id="dynamic-footer"></div>
 
-    </body>
+    <script src="/js/config.js" defer></script>
+    <script src="/js/contact.js" defer></script>
+    <script src="/js/navbar.js" defer></script>
+    <script src="/js/sidebar.js" defer></script>
+    <script src="/js/footer.js" defer></script>
+    <script src="/js/darkmode.js" defer></script>
+    <script src="/js/reveal.js" defer></script>
+</body>
+
 </html>

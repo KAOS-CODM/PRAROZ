@@ -78,15 +78,17 @@ document.addEventListener("DOMContentLoaded", () => {
     
             toast.className = `
                 fixed
-                top-6
-                right-6
-                z-[99999]
-                rounded-2xl
-                px-6
-                py-4
-                shadow-2xl
-                text-white
-                font-semibold
+                right-5
+                top-5
+                z-[9999]
+                px-5
+                py-3
+                font-mono
+                text-[10px]
+                uppercase
+                tracking-[0.16em]
+                text-paper
+                shadow-lg
                 translate-x-120
                 opacity-0
                 transition-all
@@ -97,16 +99,16 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     
         toast.classList.remove(
-            "bg-green-600",
-            "bg-red-600",
+            "bg-olive",
+            "bg-clay",
             "translate-x-120",
             "opacity-0"
         );
     
         toast.classList.add(
             type === "success"
-                ? "bg-green-600"
-                : "bg-red-600"
+                ? "bg-olive"
+                : "bg-clay"
         );
     
         toast.innerHTML = `
@@ -148,29 +150,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function formatTime(date) {
-    
-        const now = new Date();
-    
-        const diff = Math.floor(
-            (now - new Date(date)) / 1000
-        );
-    
-        if (diff < 60)
-            return "Just now";
-    
-        if (diff < 3600)
-            return `${Math.floor(diff / 60)} min ago`;
-    
-        if (diff < 86400)
-            return `${Math.floor(diff / 3600)} hrs ago`;
-    
-        if (diff < 172800)
-            return "Yesterday";
-    
-        if (diff < 604800)
-            return `${Math.floor(diff / 86400)} days ago`;
-    
-        return new Date(date).toLocaleDateString();
+        const value = new Date(date);
+
+        if (Number.isNaN(value.getTime())) return "Date unavailable";
+
+        return new Intl.DateTimeFormat("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        }).format(value);
+    }
+
+    function toDateTime(date) {
+        const value = new Date(date);
+        return Number.isNaN(value.getTime()) ? "" : value.toISOString();
     }
 
     function renderCommentsSection() {
@@ -180,95 +173,27 @@ document.addEventListener("DOMContentLoaded", () => {
     
         container.innerHTML = `
             <section
-                class="
-                    mt-20
-                    max-w-5xl
-                    mx-auto
-                    rounded-3xl
-                    border
-                    border-slate-200
-                    dark:border-slate-700
-                    bg-white
-                    dark:bg-slate-900
-                    shadow-xl
-                    overflow-hidden
-                " data-reveal="up"
+                class="fw-container mt-16 border-t border-ink/15 pt-10 dark:border-shell/15"
+                data-reveal="up"
             >
     
                 <!-- Header -->
     
-                <div
-                    class="
-                        px-8
-                        py-10
-                        border-b
-                        border-slate-200
-                        dark:border-slate-700
-                        text-center
-                    "
-                >
+                <div class="pb-8">
     
-                    <div
-                        class="
-                            inline-flex
-                            items-center
-                            justify-center
-                            w-16
-                            h-16
-                            rounded-full
-                            bg-orange-100
-                            dark:bg-orange-900/30
-                            text-orange-500
-                            text-3xl
-                            mb-5
-                        "
-                    >
+                    <div class="hidden">
                         <i class="fas fa-comments"></i>
                     </div>
     
-                    <h2
-                        class="
-                            text-4xl
-                            font-bold
-                            text-slate-900
-                            dark:text-white
-                        "
-                    >
-                        Community Reviews
+                    <h2 class="font-display text-4xl font-medium tracking-[-0.02em] text-ink dark:text-shell">
+                        Comments
                     </h2>
     
-                    <p
-                        class="
-                            mt-3
-                            text-slate-600
-                            dark:text-slate-400
-                            max-w-2xl
-                            mx-auto
-                            leading-8
-                        "
-                    >
-                        Share your experience with this recipe,
-                        leave helpful tips, or let others know
-                        how yours turned out.
+                    <p class="mt-3 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">
+                        Share your experience with this recipe, leave a helpful note, or tell others how yours turned out.
                     </p>
     
-                    <div
-                        id="comment-count"
-                        class="
-                            mt-6
-                            inline-flex
-                            items-center
-                            gap-2
-                            rounded-full
-                            bg-orange-100
-                            dark:bg-orange-900/30
-                            text-orange-600
-                            dark:text-orange-300
-                            px-5
-                            py-2
-                            font-semibold
-                        "
-                    >
+                    <div id="comment-count" class="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-clay dark:text-saffron">
                         No Comments Yet
                     </div>
     
@@ -276,7 +201,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
                 <!-- Form -->
     
-                <div class="p-8">
+                <div class="py-8">
     
                     <form
                         id="comment-form"
@@ -288,25 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             type="text"
                             placeholder="Your name"
                             required
-                            class="
-                                hidden
-                                opacity-0
-                                -translate-y-3
-                                max-h-0
-                                overflow-hidden
-                                w-full
-                                rounded-2xl
-                                border
-                                border-slate-300
-                                dark:border-slate-700
-                                bg-white
-                                dark:bg-slate-800
-                                px-5
-                                py-4
-                                outline-none
-                                transition-all
-                                duration-300
-                            "
+                            class="fw-input hidden max-h-0 -translate-y-3 overflow-hidden opacity-0 transition-all duration-300"
                         >
     
                         <textarea
@@ -315,36 +222,12 @@ document.addEventListener("DOMContentLoaded", () => {
                             maxlength="500"
                             placeholder="Share your thoughts..."
                             required
-                            class="
-                                w-full
-                                rounded-2xl
-                                border
-                                border-slate-300
-                                dark:border-slate-700
-                                bg-white
-                                dark:bg-slate-800
-                                px-5
-                                py-4
-                                resize-none
-                                outline-none
-                                transition-all
-                                duration-300
-                                focus:border-orange-500
-                                focus:ring-4
-                                focus:ring-orange-500/20
-                            "
+                            class="fw-input min-h-32 resize-none"
                         ></textarea>
                             
-                        <div class="flex items-center justify-between">
+                        <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         
-                            <span
-                                id="comment-counter"
-                                class="
-                                    text-sm
-                                    text-slate-500
-                                    dark:text-slate-400
-                                "
-                            >
+                            <span id="comment-counter" class="fw-meta">
                                 0 / 500
                             </span>
     
@@ -352,24 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                 id="send-comment"
                                 disabled
                                 type="submit"
-                                class="
-                                    flex
-                                    items-center
-                                    gap-3
-                                    rounded-2xl
-                                    bg-orange-500
-                                    px-6
-                                    py-3
-                                    font-semibold
-                                    text-white
-                                    shadow-lg
-                                    transition-all
-                                    duration-300
-                                    hover:bg-orange-600
-                                    hover:-translate-y-1
-                                    disabled:opacity-50
-                                    disabled:pointer-events-none
-                                "
+                                class="fw-button w-full shrink-0 disabled:pointer-events-none disabled:opacity-40 sm:w-auto"
                             >
     
                                 <i class="fas fa-paper-plane"></i>
@@ -388,13 +254,7 @@ document.addEventListener("DOMContentLoaded", () => {
     
                 <div
                     id="comments-list"
-                    class="
-                        border-t
-                        border-slate-200
-                        dark:border-slate-700
-                        p-8
-                        space-y-6
-                    "
+                    class="border-t border-ink/15 py-8 dark:border-shell/15"
                 >
     
                 </div>
@@ -413,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function createAvatar(name = "User") {
-        const initials = name
+        const initials = String(name || "User")
             .trim()
             .split(/\s+/)
             .slice(0, 2)
@@ -421,22 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .join("");
     
         return `
-            <div
-                class="
-                    flex
-                    items-center
-                    justify-center
-                    w-14
-                    h-14
-                    rounded-full
-                    bg-orange-500
-                    text-white
-                    font-bold
-                    text-lg
-                    shadow-md
-                    shrink-0
-                "
-            >
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center border border-ink/20 font-mono text-[10px] uppercase tracking-[0.08em] text-ink dark:border-shell/20 dark:text-shell">
                 ${initials}
             </div>
         `;
@@ -513,37 +358,12 @@ document.addEventListener("DOMContentLoaded", () => {
     function showEmptyState() {
     
         list.innerHTML = `
-    
-            <div
-                class="
-                    py-16
-                    text-center
-                "
-            >
-        
-                <h3
-                    class="
-                        text-2xl
-                        font-bold
-                        text-slate-800
-                        dark:text-white
-                    "
-                >
-                    <i class="fas fa-comments text-6xl text-orange-400 animate-bounce"></i>
-                </h3>
-    
-                <p
-                    class="
-                        mt-3
-                        text-slate-500
-                        dark:text-slate-400
-                    "
-                >
+            <div class="py-10">
+                <p class="fw-kicker">No comments yet</p>
+                <p class="mt-3 font-display text-2xl font-medium tracking-[-0.01em] text-ink dark:text-shell">
                     Be the first to share your cooking experience.
                 </p>
-    
             </div>
-    
         `;
     }
 
@@ -611,25 +431,9 @@ document.addEventListener("DOMContentLoaded", () => {
     
         return `
     
-            <article
-                class="
-                    group
-                    rounded-3xl
-                    border
-                    border-slate-200
-                    dark:border-slate-700
-                    bg-white
-                    dark:bg-slate-900
-                    shadow-lg
-                    p-6
-                    transition-all
-                    duration-300
-                    hover:-translate-y-1
-                    hover:shadow-xl
-                "
-            >
+            <article class="border-b border-ink/10 py-6 last:border-b-0 dark:border-shell/10">
     
-                <div class="flex gap-5">
+                <div class="flex gap-4">
     
                     ${createAvatar(comment.name)}
     
@@ -645,45 +449,17 @@ document.addEventListener("DOMContentLoaded", () => {
                             "
                         >
     
-                            <h3
-                                class="
-                                    font-bold
-                                    text-lg
-                                    text-slate-900
-                                    dark:text-white
-                                "
-                            >
+                            <h3 class="font-display text-xl font-medium text-ink dark:text-shell">
                                 ${escapeHTML(comment.name)}
                             </h3>
     
-                            <span
-                                class="
-                                    text-sm
-                                    text-slate-400
-                                "
-                            >
-                                •
-                            </span>
-    
-                            <time
-                                class="
-                                    text-sm
-                                    text-slate-500
-                                    dark:text-slate-400
-                                "
-                            >
+                            <time class="fw-meta" datetime="${toDateTime(comment.created_at)}">
                                 ${formatTime(comment.created_at)}
                             </time>
     
                         </div>
     
-                        <p
-                            class="
-                                leading-8
-                                text-slate-700
-                                dark:text-slate-300
-                            "
-                        >
+                        <p class="mt-2 text-sm leading-7 text-ink/70 dark:text-shell/70">
                             ${escapeHTML(comment.comment)}
                         </p>
     

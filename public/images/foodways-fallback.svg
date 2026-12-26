@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-labelledby="fw-title fw-subtitle">
+  <title id="fw-title">FOODWAYS</title>
+  <desc id="fw-subtitle">An Independent Food Journal</desc>
+  <rect width="800" height="600" fill="#F6F1E8"/>
+  <line x1="64" y1="64" x2="736" y2="64" stroke="#191713" stroke-opacity="0.25" stroke-width="1"/>
+  <line x1="64" y1="536" x2="736" y2="536" stroke="#191713" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="400" y="305" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="76" letter-spacing="2" fill="#191713">FOODWAYS</text>
+  <text x="400" y="352" text-anchor="middle" font-family="'Courier New', monospace" font-size="15" letter-spacing="5" fill="#A64B2A">AN INDEPENDENT FOOD JOURNAL</text>
+</svg>

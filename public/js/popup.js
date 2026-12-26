@@ -1,173 +1,75 @@
 document.addEventListener("DOMContentLoaded", function () {
     const popupContainer = document.getElementById("popupContainer");
-    if (!popupContainer) {
-        console.warn("⚠️ #popupContainer not found. Skipping popup setup.");
-        return;
-    }
+    if (!popupContainer) return;
 
-    // Inject the popup HTML directly
     popupContainer.innerHTML = `
-    <div
-        id="popupForm"
-        class="
-            fixed
-            inset-0
-            hidden
-            items-center
-            justify-center
-            bg-black/60
-            backdrop-blur-md
-            z-9999
-            px-5
-            transition-opacity
-            duration-300
-        "
-    >
-    
         <div
-            class="
-                relative
-                w-full
-                max-w-md
-                rounded-3xl
-                bg-white
-                dark:bg-slate-900
-                shadow-2xl
-                border
-                border-slate-200
-                dark:border-slate-700
-                p-8
-                animate-[popup_.35s_ease]
-            "
+            id="popupForm"
+            class="fixed inset-0 z-[9999] hidden items-center justify-center bg-ink/50 px-5"
         >
-    
-            <button
-                class="
-                    close-btn
-                    absolute
-                    top-5
-                    right-5
-                    flex
-                    h-10
-                    w-10
-                    items-center
-                    justify-center
-                    rounded-full
-                    bg-slate-100
-                    dark:bg-slate-800
-                    text-xl
-                    text-slate-600
-                    dark:text-slate-300
-                    transition-all
-                    duration-300
-                    hover:bg-orange-500
-                    hover:text-white
-                "
-            >
-                &times;
-            </button>
-    
-            <div class="flex justify-center mb-5">
-    
-                <div
-                    class="
-                        flex
-                        h-20
-                        w-20
-                        items-center
-                        justify-center
-                        rounded-full
-                        bg-orange-100
-                        dark:bg-orange-900/30
-                        text-orange-500
-                        text-4xl
-                    "
+            <div class="relative w-full max-w-md border border-ink/20 bg-paper p-8 dark:border-shell/20 dark:bg-night">
+                <button
+                    type="button"
+                    class="close-btn absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-ink/15 font-mono text-lg text-ink/60 transition-colors hover:border-clay hover:text-clay dark:border-shell/15 dark:text-shell/60 dark:hover:border-saffron dark:hover:text-saffron"
+                    aria-label="Close verification"
                 >
-                    <i class="fas fa-shield-alt"></i>
+                    &times;
+                </button>
+
+                <div class="mb-5">
+                    <i class="fa-solid fa-shield-halved text-4xl text-clay dark:text-saffron" aria-hidden="true"></i>
                 </div>
-    
-            </div>
-    
-            <h2
-                class="
-                    text-2xl
-                    font-bold
-                    text-center
-                    text-slate-800
-                    dark:text-white
-                "
-            >
-                Human Verification
-            </h2>
-    
-            <p
-                class="
-                    mt-3
-                    mb-7
-                    text-center
-                    text-slate-600
-                    dark:text-slate-400
-                    leading-7
-                "
-            >
-                Please complete the verification below to continue browsing PraRoz
-                safely and help us prevent spam and automated traffic.
-            </p>
-    
-            <div class="flex justify-center">
-    
-                <div
-                    id="g-recaptcha"
-                    class="g-recaptcha"
-                    data-sitekey="6LcU5_wqAAAAAN2OhinShvAfOcNAZRzBduC8kqbY"
-                    data-callback="onHumanVerified">
+
+                <h2 class="font-display text-3xl font-medium tracking-[-0.02em] text-ink dark:text-shell">
+                    A quick check
+                </h2>
+
+                <p class="mt-3 max-w-sm text-sm leading-7 text-ink/65 dark:text-shell/65">
+                    Please complete the verification below to continue browsing FOODWAYS.
+                </p>
+
+                <div class="mt-7">
+                    <div
+                        id="g-recaptcha"
+                        class="g-recaptcha"
+                        data-sitekey="6LcU5_wqAAAAAN2OhinShvAfOcNAZRzBduC8kqbY"
+                        data-callback="onHumanVerified">
+                    </div>
                 </div>
-    
+
+                <p class="mt-6 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/40 dark:text-shell/40">
+                    This check helps limit automated traffic.
+                </p>
             </div>
-    
         </div>
-    
-    </div>
     `;
 
     const popup = document.getElementById("popupForm");
     const closeBtn = popup.querySelector(".close-btn");
-    const popupDelay = 5000; // 5 seconds
-    window.onHumanVerified = function () {
-        console.log("✅ Human verified");
-        console.log(popup);
-        console.log(getComputedStyle(popup).display);
-    
-        sessionStorage.setItem("humanVerified", "true");
-    
-        popup.classList.add("opacity-0");
-    
-        setTimeout(() => {
-            popup.classList.remove("flex");
-            popup.classList.add("hidden");
-            popup.classList.remove("opacity-0");
-        }, 300);
+    const popupDelay = 5000;
+
+    const hidePopup = () => {
+        popup.classList.add("hidden");
+        popup.classList.remove("flex");
     };
 
-    function showPopup() {
+    const showPopup = () => {
         popup.classList.remove("hidden");
         popup.classList.add("flex");
-        popup.classList.remove("opacity-0");
-    }
+    };
 
-    // Show only once per session
+    window.onHumanVerified = function () {
+        sessionStorage.setItem("humanVerified", "true");
+        hidePopup();
+    };
+
     if (!sessionStorage.getItem("humanVerified")) {
         setTimeout(showPopup, popupDelay);
     }
 
-    // Close events
-    closeBtn.addEventListener("click", () => {
-        popup.style.display = "none";
-    });
-    
+    closeBtn.addEventListener("click", hidePopup);
+
     window.addEventListener("click", (event) => {
-        if (event.target === popup) {
-            popup.style.display = "none";
-        }
+        if (event.target === popup) hidePopup();
     });
 });

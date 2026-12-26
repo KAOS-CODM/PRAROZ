@@ -3,536 +3,258 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Praroz is a premium recipe destination featuring homemade meals, Nigerian favorites, and global inspiration for everyday cooking.">
-    <meta name="theme-color" content="#f97316">
+    <meta name="theme-color" content="#F6F1E8">
 
     <link rel="icon" type="image/png" href="/images/favicon.ico">
     <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
     <link rel="stylesheet" href="/css/styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/carousel.css">
 </head>
 
-<body class="min-h-screen flex flex-col bg-stone-50 text-slate-800 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+<body class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
     <header id="navbar-container"></header>
 
     <button
         id="theme-toggle"
-        class="fixed bottom-5 left-5 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-white bg-white text-slate-800 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-110 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-        aria-label="Toggle dark mode"
         type="button"
+        class="fixed bottom-5 right-5 z-50 border border-ink/20 bg-paper px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell"
+        aria-label="Toggle dark mode"
     >
-        🌙
+        Dark
     </button>
 
-    <main class="mx-auto mb-10 mt-8 w-[95%] max-w-7xl px-2 sm:px-4 lg:px-0">
-        <section class="relative overflow-hidden rounded-4xl border border-stone-200 bg-white shadow-soft backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900" data-reveal="up">
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.16),transparent_40%)]"></div>
-            <div class="relative grid gap-10 px-6 py-8 sm:px-8 sm:py-10 lg:grid-cols-[1.15fr_0.85fr] lg:px-12 lg:py-14">
-                <div class="space-y-6">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-medium text-orange-700 dark:border-orange-500 dark:bg-orange-500 dark:text-orange-300">
-                        <i class="fa-solid fa-fire"></i>
-                        Handmade recipes • Nigerian favorites • global inspiration
-                    </div>
+    <main id="main-content">
+        <!-- Masthead lead -->
+        <section class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container py-10 sm:py-16 lg:py-20">
+                <div class="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
+                    <div>
+                        <p class="fw-kicker">An Independent Food Journal</p>
 
-                    <div class="space-y-4">
-                        <h1 class="max-w-2xl text-4xl font-black leading-[0.95] text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
-                            Delicious home cooking, elevated.
+                        <h1 class="mt-5 max-w-4xl font-display text-[clamp(3.5rem,8vw,7rem)] font-medium leading-[0.92] tracking-[-0.045em] text-ink dark:text-shell">
+                            Stories behind what we eat.
                         </h1>
-                        <p class="max-w-xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                            Welcome to Praroz, where warm, trustworthy recipes meet modern, beautiful presentation. Discover comforting classics, bold flavors, and everyday meals made to share.
+
+                        <p class="mt-7 max-w-2xl text-lg leading-8 text-ink/70 dark:text-shell/70">
+                            FOODWAYS is a global food publication following dishes, ingredients and the people who carry them - with Nigeria at the centre of its attention.
                         </p>
-                    </div>
 
-                    <div class="flex flex-col gap-3 sm:flex-row">
-                        <a href="/explore" class="inline-flex items-center justify-center rounded-full bg-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-orange-500 transition hover:-translate-y-0.5 hover:bg-orange-600">
-                            Browse Recipes
-                        </a>
-                        <a href="/submit" class="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-300 hover:text-orange-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                            Submit a Recipe
-                        </a>
-                    </div>
-
-                    <div class="flex flex-wrap gap-2 text-sm text-slate-600 dark:text-slate-300">
-                        <span class="rounded-full border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800">Nigerian classics</span>
-                        <span class="rounded-full border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800">Quick weeknight meals</span>
-                        <span class="rounded-full border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-800">Desserts & baking</span>
-                    </div>
-                </div>
-
-                <div class="space-y-4">
-                    <div class="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800">
-                        <img src="/images/download.webp" alt="Featured recipe" class="h-64 w-full object-cover sm:h-72" loading="eager">
-                        <div class="space-y-4 p-5 sm:p-6">
-                            <div class="flex items-center justify-between gap-3">
-                                <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-700 dark:bg-orange-500 dark:text-orange-300">Featured recipe</span>
-                                <span class="text-sm text-slate-500 dark:text-slate-400">25 min</span>
-                            </div>
-                            <div>
-                                <h2 class="text-2xl font-semibold text-slate-900 dark:text-white">Spiced pepper soup with buttery herbs</h2>
-                                <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">A rich and fragrant bowl built for comfort, warmth, and easy hosting.</p>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center gap-2 text-sm text-amber-600">
-                                    <i class="fa-solid fa-star"></i>
-                                    <span class="font-semibold text-slate-700 dark:text-slate-200">4.9 · Beginner friendly</span>
-                                </div>
-                                <a href="/explore" class="text-sm font-semibold text-orange-600 transition hover:text-orange-700">View recipe</a>
-                            </div>
+                        <div class="mt-8 flex flex-wrap gap-4">
+                            <a href="#journal" class="fw-button">
+                                Enter the journal
+                            </a>
+                            <a href="/explore" class="fw-button-ghost">
+                                Browse recipes
+                            </a>
                         </div>
                     </div>
+
+                    <figure class="lg:justify-self-end" data-reveal="up">
+                        <div class="aspect-square w-full max-w-xs overflow-hidden bg-shell dark:bg-white/5">
+                            <img
+                                src="/images/spaghetti/spaghetti_carbonara.jpeg"
+                                alt="A plate of spaghetti"
+                                class="h-full w-full object-cover"
+                                width="235"
+                                height="214"
+                            >
+                        </div>
+                        <figcaption class="mt-3 max-w-xs font-mono text-[9px] uppercase leading-5 tracking-[0.16em] text-ink/50 dark:text-shell/50">
+                            A pasta plate from the FOODWAYS archive.
+                        </figcaption>
+                    </figure>
                 </div>
             </div>
         </section>
 
-        <!-- BRAND SEARCH / HINT (STATIC) -->
-        <section class="mt-8 rounded-4xl border border-stone-200 bg-white p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900" data-reveal="up">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div class="flex items-center gap-3 text-slate-600 dark:text-slate-300">
-                    <div class="rounded-full bg-orange-100 p-3 text-orange-600 dark:bg-orange-500 dark:text-orange-300">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </div>
-                    <div>
-                        <p class="text-base font-semibold text-slate-900 dark:text-white">Find your next favorite dish</p>
-                        <p class="text-sm">Search by ingredient, category, or meal type</p>
-                    </div>
-                    
+        <!-- Nigeria -->
+        <section id="nigeria" class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container grid gap-8 py-12 lg:grid-cols-[0.35fr_0.65fr] lg:py-16">
+                <div>
+                    <p class="fw-kicker">Nigeria</p>
+                    <h2 class="mt-4 max-w-sm font-display text-4xl font-medium leading-tight tracking-[-0.02em] text-ink sm:text-5xl dark:text-shell">
+                        The table we begin at.
+                    </h2>
                 </div>
 
-                <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
-                    <div id="search-container"></div>
-                    <a href="/explore" class="inline-flex items-center justify-center rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500 transition hover:bg-orange-600">
-                        Start Cooking
+                <div class="max-w-2xl">
+                    <p class="text-xl leading-9 text-ink/80 dark:text-shell/80">
+                        Nigerian foodways - markets, kitchens, regional traditions and the modern table - receive primary attention here.
+                    </p>
+                    <p class="mt-5 text-base leading-8 text-ink/65 dark:text-shell/65">
+                        FOODWAYS follows those foodways across borders without treating any cuisine as peripheral. The recipe archive is open now; the Nigeria desk will gather its stories in this space.
+                    </p>
+                    <a href="/explore" class="mt-6 fw-link">
+                        Explore the archive
                     </a>
                 </div>
             </div>
         </section>
 
-        
-
-        <!-- FEATURED RECIPES SHOWCASE (HANDCRAFTED) -->
-        <section class="mt-12" data-reveal="up">
-            <div class="mb-6 flex items-end justify-between gap-4">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600">Featured recipes</p>
-                    <h2 class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Made for real kitchens and busy evenings</h2>
+        <!-- Journal desks / latest stories -->
+        <section id="journal" class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container py-12 lg:py-16">
+                <div class="flex flex-col gap-4 border-b border-ink/15 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-shell/15">
+                    <div>
+                        <p class="fw-kicker">The Journal</p>
+                        <h2 class="mt-3 font-display text-4xl font-medium tracking-[-0.02em] text-ink sm:text-5xl dark:text-shell">
+                            Stories behind what we eat.
+                        </h2>
+                    </div>
+                    <a href="/articles" class="fw-link">All stories</a>
                 </div>
-                <a href="/explore" class="hidden text-sm font-semibold text-slate-600 transition hover:text-orange-600 sm:inline-flex dark:text-slate-300">See all</a>
-            </div>
-        
-            <div class="grid gap-6 lg:grid-cols-3">
-                <article class="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="relative">
-                        <img src="/images/thumbnail/praroz-thumbnail.webp" alt="Crispy roasted chicken with herbs" class="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy">
-                        <div class="absolute inset-0 bg-linear-to-t from-black/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                            <span class="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-700 dark:bg-orange-500 dark:text-orange-300">Dinner</span>
-                            <span>45 min</span>
-                        </div>
-                        <h3 class="mt-4 text-xl font-semibold text-slate-900 dark:text-white">Crispy roasted chicken with herbs</h3>
-                        <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Golden edges, bright citrus, and a deeply savory finish.</p>
-                        <div class="mt-5 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
-                            <span><i class="fa-solid fa-star text-amber-500"></i> 4.8</span>
-                            <span>Medium</span>
-                        </div>
-                    </div>
-                </article>
-        
-                <article class="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="relative">
-                        <img src="/images/download.webp" alt="Lemony pasta with toasted garlic" class="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy">
-                        <div class="absolute inset-0 bg-linear-to-t from-black/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                            <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-stone-700 dark:bg-stone-700 dark:text-stone-200">Pasta</span>
-                            <span>20 min</span>
-                        </div>
-                        <h3 class="mt-4 text-xl font-semibold text-slate-900 dark:text-white">Lemony pasta with toasted garlic</h3>
-                        <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Fresh, silky, and impossible not to love on a busy evening.</p>
-                        <div class="mt-5 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
-                            <span><i class="fa-solid fa-star text-amber-500"></i> 4.9</span>
-                            <span>Easy</span>
-                        </div>
-                    </div>
-                </article>
-        
-                <article class="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="relative">
-                        <img src="/images/thumbnail/praroz-thumbnail.png" alt="Chocolate mousse with whipped cream" class="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy">
-                        <div class="absolute inset-0 bg-linear-to-t from-black/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"></div>
-                    </div>
-                    <div class="p-6">
-                        <div class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-                            <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 dark:bg-amber-500 dark:text-amber-300">Dessert</span>
-                            <span>15 min</span>
-                        </div>
-                        <h3 class="mt-4 text-xl font-semibold text-slate-900 dark:text-white">Chocolate mousse with whipped cream</h3>
-                        <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Simple, luxurious, and made to be shared.</p>
-                        <div class="mt-5 flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
-                            <span><i class="fa-solid fa-star text-amber-500"></i> 4.7</span>
-                            <span>Easy</span>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </section>
 
-        <!-- WHY CHOOSE -->
-        <section class="mt-12 rounded-4xl border border-stone-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900" data-reveal="up">
-            <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600">Why choose Praroz</p>
-                    <h2 class="mt-3 text-3xl font-semibold text-slate-900 dark:text-white">Premium recipes, built for confidence</h2>
-                    <p class="mt-4 text-lg leading-8 text-slate-600 dark:text-slate-300">Every dish is designed to be approachable, reliable, and genuinely useful in your kitchen—no guesswork.</p>
-        
-                    <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                        <div class="rounded-[1.25rem] border border-stone-200 p-5 dark:border-slate-800">
-                            <div class="mb-3 inline-flex rounded-full bg-orange-100 p-3 text-orange-700 dark:bg-orange-500 dark:text-orange-300">
-                                <i class="fa-solid fa-list-check"></i>
-                            </div>
-                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Step-by-step guidance</h3>
-                            <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">Clear instructions that make new recipes feel manageable.</p>
-                        </div>
-                        <div class="rounded-[1.25rem] border border-stone-200 p-5 dark:border-slate-800">
-                            <div class="mb-3 inline-flex rounded-full bg-amber-100 p-3 text-amber-700 dark:bg-amber-500 dark:text-amber-300">
-                                <i class="fa-solid fa-seedling"></i>
-                            </div>
-                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Better choices</h3>
-                            <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">Ingredient notes and practical details for modern everyday living.</p>
-                        </div>
-                        <div class="rounded-[1.25rem] border border-stone-200 p-5 dark:border-slate-800">
-                            <div class="mb-3 inline-flex rounded-full bg-stone-100 p-3 text-stone-700 dark:bg-stone-700 dark:text-stone-200">
-                                <i class="fa-solid fa-users"></i>
-                            </div>
-                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Community submissions</h3>
-                            <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">Real cooks, real results, and recipes that earn repeat saves.</p>
-                        </div>
-                        <div class="rounded-[1.25rem] border border-stone-200 p-5 dark:border-slate-800">
-                            <div class="mb-3 inline-flex rounded-full bg-orange-100 p-3 text-orange-700 dark:bg-orange-500 dark:text-orange-300">
-                                <i class="fa-solid fa-bolt"></i>
-                            </div>
-                            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Fast discovery</h3>
-                            <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">Browse by category and jump straight into inspiration.</p>
-                        </div>
+                <div id="home-journal-stream" class="mt-8" aria-live="polite">
+                    <div class="grid gap-x-8 gap-y-10 md:grid-cols-3">
+                        <article class="border-t border-ink/20 pt-5 dark:border-shell/20">
+                            <p class="fw-kicker">01</p>
+                            <h3 class="mt-3 font-display text-2xl font-medium text-ink dark:text-shell">Food history &amp; origins</h3>
+                            <p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65">How dishes, ingredients and culinary traditions came to be - and how they keep changing.</p>
+                        </article>
+                        <article class="border-t border-ink/20 pt-5 dark:border-shell/20">
+                            <p class="fw-kicker">02</p>
+                            <h3 class="mt-3 font-display text-2xl font-medium text-ink dark:text-shell">Ingredients &amp; technique</h3>
+                            <p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65">What we cook with, how it is grown, prepared and preserved, and what the science changes.</p>
+                        </article>
+                        <article class="border-t border-ink/20 pt-5 dark:border-shell/20">
+                            <p class="fw-kicker">03</p>
+                            <h3 class="mt-3 font-display text-2xl font-medium text-ink dark:text-shell">People &amp; food systems</h3>
+                            <p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65">Cooks, farmers, producers, traders and communities - and the systems that connect them.</p>
+                        </article>
                     </div>
-                </div>
-        
-                <div class="relative overflow-hidden rounded-[1.25rem] border border-stone-200 bg-linear-to-br from-orange-500/20 to-amber-500/20 p-6 dark:border-slate-800">
-                    <div class="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-orange-500/20 blur-3xl dark:bg-orange-500/10"></div>
-                    <div class="absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-amber-500/20 blur-3xl dark:bg-amber-500/10"></div>
-        
-                    <div class="relative">
-                        <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-700 dark:text-orange-300">A brand you can taste</p>
-                        <h3 class="mt-3 text-2xl font-semibold text-slate-900 dark:text-white">Warm flavors. Modern clarity.</h3>
-                        <p class="mt-4 text-sm leading-7 text-slate-700 dark:text-slate-200">
-                            From Nigerian classics to global inspiration, Praroz is crafted to feel premium—spacious design, confident typography, and animations that move with you.
-                        </p>
-        
-                        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-                            <a href="/explore" class="inline-flex items-center justify-center rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-orange-600">
-                                Browse inspiration
-                            </a>
-                            <a href="/submit" class="inline-flex items-center justify-center rounded-full border border-orange-200 bg-white px-6 py-3 text-sm font-semibold text-orange-700 transition hover:bg-orange-50 dark:border-orange-500 dark:bg-slate-900 dark:text-orange-300">
-                                Join the community
-                            </a>
-                        </div>
-        
-                        <div class="mt-6 grid gap-4 sm:grid-cols-3">
-                            <div class="rounded-2xl border border-white/30 bg-white/60 p-4 backdrop-blur dark:border-slate-800 dark:bg-slate-950/40">
-                                <div class="text-2xl font-black text-slate-900 dark:text-white">4.8+</div>
-                                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Avg. rating</p>
-                            </div>
-                            <div class="rounded-2xl border border-white/30 bg-white/60 p-4 backdrop-blur dark:border-slate-800 dark:bg-slate-950/40">
-                                <div class="text-2xl font-black text-slate-900 dark:text-white">25–45</div>
-                                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">Minute meals</p>
-                            </div>
-                            <div class="rounded-2xl border border-white/30 bg-white/60 p-4 backdrop-blur dark:border-slate-800 dark:bg-slate-950/40">
-                                <div class="text-2xl font-black text-slate-900 dark:text-white">Weekly</div>
-                                <p class="mt-1 text-sm text-slate-600 dark:text-slate-300">New inspiration</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="mt-12" data-reveal="up">
-            <div class="mb-6 flex items-end justify-between gap-4">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600">Recipe categories</p>
-                    <h2 class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Cook by mood, meal, or craving</h2>
-                </div>
-                <a href="/explore" class="hidden text-sm font-semibold text-slate-600 transition hover:text-orange-600 sm:inline-flex dark:text-slate-300">See all recipes</a>
-            </div>
-        
-            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                <a href="/desserts" class="group rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-lg font-semibold text-slate-900 dark:text-white">Desserts</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Sweet finishes, baked comfort, and indulgent treats.</p>
-                        </div>
-                        <div class="rounded-2xl bg-amber-100 p-3 text-amber-700 transition group-hover:scale-110 dark:bg-amber-500 dark:text-amber-300">
-                            <i class="fa-solid fa-cake-candles"></i>
-                        </div>
-                    </div>
-                </a>
-                <a href="/appetizers" class="group rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-lg font-semibold text-slate-900 dark:text-white">Appetizers</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Little bites, party starters, and first-course favorites.</p>
-                        </div>
-                        <div class="rounded-2xl bg-orange-100 p-3 text-orange-700 transition group-hover:scale-110 dark:bg-orange-500 dark:text-orange-300">
-                            <i class="fa-solid fa-utensils"></i>
-                        </div>
-                    </div>
-                </a>
-                <a href="/pasta" class="group rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-lg font-semibold text-slate-900 dark:text-white">Pasta</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Silky sauces, cozy bowls, and weeknight staples.</p>
-                        </div>
-                        <div class="rounded-2xl bg-stone-100 p-3 text-stone-700 transition group-hover:scale-110 dark:bg-stone-700 dark:text-stone-200">
-                            <i class="fa-solid fa-bowl-food"></i>
-                        </div>
-                    </div>
-                </a>
-                <a href="/pizza" class="group rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-lg font-semibold text-slate-900 dark:text-white">Pizza</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Crisp crusts, bold toppings, and dinner-table favorites.</p>
-                        </div>
-                        <div class="rounded-2xl bg-amber-100 p-3 text-amber-700 transition group-hover:scale-110 dark:bg-amber-500 dark:text-amber-300">
-                            <i class="fa-solid fa-pizza-slice"></i>
-                        </div>
-                    </div>
-                </a>
-                <a href="/burger" class="group rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-lg font-semibold text-slate-900 dark:text-white">Burger</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Juicy comfort food with a modern homemade spin.</p>
-                        </div>
-                        <div class="rounded-2xl bg-orange-100 p-3 text-orange-700 transition group-hover:scale-110 dark:bg-orange-500 dark:text-orange-300">
-                            <i class="fa-solid fa-burger"></i>
-                        </div>
-                    </div>
-                </a>
-                <a href="/salad" class="group rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-lg font-semibold text-slate-900 dark:text-white">Salad</p>
-                            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">Fresh greens, bright flavors, and satisfying lunch plates.</p>
-                        </div>
-                        <div class="rounded-2xl bg-stone-100 p-3 text-stone-700 transition group-hover:scale-110 dark:bg-stone-700 dark:text-stone-200">
-                            <i class="fa-solid fa-seedling"></i>
-                        </div>
-                    </div>
-                </a>
-            </div>
-        </section>
-
-        <section class="mt-12" data-reveal="up">
-            <div class="mb-6 flex items-end justify-between gap-4">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600">Trending now</p>
-                    <h2 class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">The recipes everyone is saving this week</h2>
-                </div>
-            </div>
-
-            <div class="flex gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 xl:grid-cols-4 sm:overflow-visible">
-                <article class="min-w-[82%] rounded-[1.25rem] border border-stone-200 bg-white p-5 shadow-sm sm:min-w-0 dark:border-slate-800 dark:bg-slate-900">
-                    <p class="text-sm font-semibold text-orange-600">Quick lunch</p>
-                    <h3 class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">Mediterranean chickpea bowl</h3>
-                    <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">Bright herbs, creamy yogurt, and a crunchy finish.</p>
-                </article>
-                <article class="min-w-[82%] rounded-[1.25rem] border border-stone-200 bg-white p-5 shadow-sm sm:min-w-0 dark:border-slate-800 dark:bg-slate-900">
-                    <p class="text-sm font-semibold text-orange-600">Cozy dinner</p>
-                    <h3 class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">Nigerian jollof rice</h3>
-                    <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">A classic favorite with rich depth and unforgettable flavor.</p>
-                </article>
-                <article class="min-w-[82%] rounded-[1.25rem] border border-stone-200 bg-white p-5 shadow-sm sm:min-w-0 dark:border-slate-800 dark:bg-slate-900">
-                    <p class="text-sm font-semibold text-orange-600">Weekend treat</p>
-                    <h3 class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">Honey glaze salmon</h3>
-                    <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">Sweet, savory, and polished enough for guests.</p>
-                </article>
-                <article class="min-w-[82%] rounded-[1.25rem] border border-stone-200 bg-white p-5 shadow-sm sm:min-w-0 dark:border-slate-800 dark:bg-slate-900">
-                    <p class="text-sm font-semibold text-orange-600">Easy dessert</p>
-                    <h3 class="mt-2 text-lg font-semibold text-slate-900 dark:text-white">No-bake cheesecake cups</h3>
-                    <p class="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">Creamy, quick, and ideal for entertaining or a small sweet bite.</p>
-                </article>
-            </div>
-        </section>
-
-        <section class="mt-12" data-reveal="up">
-            <div class="mb-6 flex items-end justify-between gap-4">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600">Latest from the community</p>
-                    <h2 class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">Fresh recipes from fellow home cooks</h2>
-                </div>
-            </div>
-
-            <div class="grid gap-6 lg:grid-cols-3">
-                <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
-                        <span class="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-700 dark:bg-orange-500 dark:text-orange-300">Appetizer</span>
-                        <span>2 days ago</span>
-                    </div>
-                    <h3 class="mt-4 text-xl font-semibold text-slate-900 dark:text-white">Crispy plantain bites</h3>
-                    <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Shared by Aisha K. and loved for weekend gatherings and quick snacks.</p>
-                    <div class="mt-5 flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
-                        <i class="fa-solid fa-user"></i>
-                        <span>Aisha K.</span>
-                    </div>
-                </article>
-                <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
-                        <span class="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-stone-700 dark:bg-stone-700 dark:text-stone-200">Dinner</span>
-                        <span>5 days ago</span>
-                    </div>
-                    <h3 class="mt-4 text-xl font-semibold text-slate-900 dark:text-white">Garlic butter rice bowls</h3>
-                    <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">A simple, satisfying supper with a glossy finish and plenty of flavor.</p>
-                    <div class="mt-5 flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
-                        <i class="fa-solid fa-user"></i>
-                        <span>Daniel O.</span>
-                    </div>
-                </article>
-                <article class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                    <div class="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
-                        <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 dark:bg-amber-500 dark:text-amber-300">Dessert</span>
-                        <span>1 week ago</span>
-                    </div>
-                    <h3 class="mt-4 text-xl font-semibold text-slate-900 dark:text-white">Cinnamon pear tartlets</h3>
-                    <p class="mt-3 text-sm leading-7 text-slate-600 dark:text-slate-300">Warm spice, flaky pastry, and a polished finish that feels special.</p>
-                    <div class="mt-5 flex items-center gap-3 text-sm text-slate-500 dark:text-slate-400">
-                        <i class="fa-solid fa-user"></i>
-                        <span>Ruth P.</span>
-                    </div>
-                </article>
-            </div>
-        </section>
-
-        <!-- Newsletter CTA -->
-        <section
-            class="mt-12 overflow-hidden rounded-4xl border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
-            data-reveal="up"
-        >
-            <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
-        
-                <!-- Content -->
-                <div class="bg-[linear-gradient(135deg,rgba(249,115,22,0.12),rgba(251,191,36,0.16))] p-8 sm:p-10">
-        
-                    <p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600">
-                        Stay Inspired
+                    <p class="mt-10 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+                        Editorial stories are being prepared. The recipe archive remains open.
                     </p>
-        
-                    <h2 class="mt-3 text-3xl font-semibold text-slate-900 dark:text-white">
-                        Get fresh weekly recipes straight to your inbox
-                    </h2>
-        
-                    <p class="mt-4 text-lg leading-8 text-slate-600 dark:text-slate-300">
-                        Join the PraRoz newsletter for seasonal recipes, cooking tips, exclusive updates, and early access to newly published meals.
-                    </p>
-        
-                    <form
-                        id="newsletter-form"
-                        class="mt-8 space-y-4"
-                        autocomplete="off"
-                    >
-        
-                        <!-- Name -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Search -->
+        <section id="search" class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container py-10">
+                <div class="mb-8 w-full max-w-2xl">
+                    <label for="search-input" class="fw-kicker">
+                        Search recipes
+                    </label>
+
+                    <div class="relative mt-3">
                         <input
-                            id="newsletter-name"
-                            name="name"
-                            type="text"
-                            placeholder="Your name"
-                            required
-                            maxlength="80"
-                            class="w-full rounded-full border border-slate-300 bg-white px-5 py-3 text-sm text-slate-700 outline-none transition focus:border-orange-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                            id="search-input"
+                            type="search"
+                            placeholder="Search recipes..."
+                            autocomplete="off"
+                            class="fw-input pr-20"
                         >
-        
-                        <!-- Email -->
-                        <div class="flex flex-col gap-3 sm:flex-row">
-        
-                            <input
-                                id="newsletter-email"
-                                name="email"
-                                type="email"
-                                placeholder="Your email address"
-                                required
-                                maxlength="255"
-                                class="w-full rounded-full border border-slate-300 bg-white px-5 py-3 text-sm text-slate-700 outline-none transition focus:border-orange-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
-                            >
-        
-                            <button
-                                id="newsletter-submit"
-                                type="submit"
-                                class="rounded-full bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-orange-500 dark:hover:bg-orange-600"
-                            >
-                                Join Newsletter
-                            </button>
-        
-                        </div>
-        
-                        <!-- Status Message -->
-                        <p
-                            id="newsletter-message"
-                            class="hidden text-sm font-medium"
-                        ></p>
-        
-                        <p class="text-xs text-slate-500 dark:text-slate-400">
-                            We respect your privacy. No spam—unsubscribe anytime.
-                        </p>
-        
-                    </form>
-        
+                        <button
+                            id="clear-search"
+                            type="button"
+                            class="absolute right-3 top-1/2 hidden -translate-y-1/2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/50 hover:text-clay dark:text-shell/50 dark:hover:text-saffron"
+                        >
+                            Clear
+                        </button>
+
+                        <div
+                            id="search-results"
+                            class="mt-3 hidden max-h-96 overflow-y-auto fw-search-suggestions dark:border-shell/20 dark:bg-night"
+                        ></div>
+                    </div>
                 </div>
-        
-                <!-- Image -->
-                <div class="flex items-center justify-center p-6 sm:p-10">
-        
-                    <img
-                        src="/images/thumbnail/praroz-thumbnail.webp"
-                        alt="Fresh recipe inspiration"
-                        class="h-72 w-full max-w-md rounded-3xl object-cover shadow-lg"
-                        loading="lazy"
-                    >
-        
-                </div>
-        
             </div>
         </section>
 
-        <section class="mt-12 flex justify-center" data-reveal="up">
-            <button
-                id="continue-btn"
-                class="rounded-full border border-orange-200 bg-white px-8 py-3 text-sm font-semibold text-orange-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-50 dark:border-orange-500 dark:bg-slate-900 dark:text-orange-300"
-                type="button"
-            >
-                Explore Recipes
-            </button>
+        <!-- Recipe archive -->
+        <section id="recipes" class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container py-12 lg:py-16">
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="fw-kicker">The Recipe Archive</p>
+                        <h2 class="mt-3 font-display text-4xl font-medium tracking-[-0.02em] text-ink sm:text-5xl dark:text-shell">
+                            Cook from the archive.
+                        </h2>
+                    </div>
+                    <a href="/explore" class="fw-link">
+                        All recipes
+                    </a>
+                </div>
+
+                <div id="home-recipe-stream" class="mt-8" aria-live="polite">
+                    <div class="border-t border-ink/15 py-8 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/50 dark:border-shell/15 dark:text-shell/50">
+                        Loading recipes...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter -->
+        <section id="newsletter" class="border-b border-ink/15 bg-shell/40 dark:border-shell/15 dark:bg-white/5">
+            <div class="fw-container grid gap-8 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:py-16">
+                <div>
+                    <p class="fw-kicker">The Dispatch</p>
+                    <h2 class="mt-4 max-w-md font-display text-4xl font-medium leading-tight tracking-[-0.02em] text-ink sm:text-5xl dark:text-shell">
+                        A letter from the journal.
+                    </h2>
+                    <p class="mt-4 max-w-md text-base leading-8 text-ink/65 dark:text-shell/65">
+                        Occasional notes on food, place and the people who keep both alive.
+                    </p>
+                </div>
+
+                <form id="newsletter-form" class="w-full max-w-xl lg:justify-self-end">
+                    <label for="newsletter-email" class="fw-meta">
+                        Email address
+                    </label>
+
+                    <div class="mt-3 flex flex-col gap-3 sm:flex-row">
+                        <input
+                            id="newsletter-email"
+                            name="email"
+                            type="email"
+                            required
+                            maxlength="255"
+                            placeholder="you@example.com"
+                            class="fw-input"
+                        >
+                        <button type="submit" class="fw-button sm:shrink-0">
+                            Subscribe
+                        </button>
+                    </div>
+
+                    <p id="newsletter-message" class="mt-3 hidden text-sm"></p>
+
+                    <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+                        No spam. Unsubscribe anytime.
+                    </p>
+                </form>
+            </div>
+        </section>
+
+        <!-- Contribute -->
+        <section>
+            <div class="fw-container py-12">
+                <div class="flex flex-col gap-6 border-t border-ink/15 pt-8 sm:flex-row sm:items-center sm:justify-between dark:border-shell/15">
+                    <p class="font-display text-3xl font-medium tracking-[-0.02em] text-ink dark:text-shell">
+                        Have a recipe or a story?
+                    </p>
+                    <a href="/submit" class="fw-button">
+                        Contribute to FOODWAYS
+                    </a>
+                </div>
+            </div>
         </section>
     </main>
 
-    <div id="dynamic-footer" class="mt-auto"></div>
+    <div id="dynamic-footer"></div>
 
     <script src="/js/config.js" defer></script>
-    <script src="/js/continue.js">
-        
-    </script>
+    <script src="/js/cms-api.js" defer></script>
     <script src="/js/navbar.js" defer></script>
     <script src="/js/sidebar.js" defer></script>
-    <script src="/js/search-bar.js" defer></script>
     <script src="/js/footer.js" defer></script>
     <script src="/js/darkmode.js" defer></script>
     <script src="/js/reveal.js" defer></script>
+    <script src="/js/search-bar.js" defer></script>
     <script src="/js/subscribe.js" defer></script>
+    <script src="/js/home-journal.js" defer></script>
+    <script src="/js/recipe-carousel.js" defer></script>
+    <script src="/js/home-editorial.js" defer></script>
 </body>
 </html>

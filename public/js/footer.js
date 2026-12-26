@@ -1,127 +1,87 @@
 document.addEventListener("DOMContentLoaded", () => {
-    console.log("📌 Footer script loaded");
+    const container = document.getElementById("dynamic-footer");
 
-    const startYear = 2025;
-    const currentYear = new Date().getFullYear();
-    const copyright =
-    startYear === currentYear
-        ? currentYear
-        : `${startYear} - ${currentYear}`;
-        
-    const footer = document.getElementById("dynamic-footer");
-    if (!footer) {
-        console.warn("⚠️ Footer container (#dynamic-footer) not found. Skipping footer setup.");
-        return;
-    }
+    if (!container) return;
 
-    fetch(`${window.API_BASE_URL}/data/contents`, { 
-        headers: { "x-api-key": "yemite01" }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.footer) {
-            const footer = document.getElementById("dynamic-footer");
+    const year = new Date().getFullYear();
 
-            if (footer) {
-                footer.innerHTML = `
-                <footer class="mt-16 bg-slate-900 text-gray-300">
-                
-                    <div class="max-w-7xl mx-auto px-6 py-12 grid gap-10 md:grid-cols-3">
-                
-                        <!-- Contact -->
-                        <div>
-                
-                            <h3 class="text-2xl font-bold text-white mb-5">
-                                ${data.footer.contact.title}
-                            </h3>
+    const readLinks = [
+        { label: "Home", href: "/" },
+        { label: "Explore", href: "/explore" },
+        { label: "Discover", href: "/discover" },
+        { label: "Journal", href: "/articles" },
+        { label: "About", href: "/about" }
+    ];
 
-                            <address>
-                                <div class="space-y-2 text-base">
-                                
-                                    <p>${data.footer.contact.email}</p>
-                                
-                                    <p>${data.footer.contact.phone}</p>
-                                
-                                    <p>${data.footer.contact.address}</p>
-                                
-                                </div>
-                            </address>
-            
-                
-                        </div>
-                
-                
-                        <!-- Quick Links -->
-                        <div>
-                
-                            <h3 class="text-2xl font-bold text-white mb-5">
-                                ${data.footer.quickLinks.title}
-                            </h3>
-                
-                            <ul class="space-y-3">
-                
-                                ${data.footer.quickLinks.links.map(link => `
-                                    <li>
-                                        <a
-                                            href="${link.url}"
-                                            class="hover:text-orange-400 transition duration-300"
-                                        >
-                                            ${link.name}
-                                        </a>
-                                    </li>
-                                `).join("")}
-                
-                            </ul>
-                
-                        </div>
-                
-                
-                        <!-- Social -->
-                        <div>
-                
-                            <h3 class="text-2xl font-bold text-white mb-5">
-                                ${data.footer.social.title}
-                            </h3>
-                
-                            <div class="flex gap-5 text-3xl">
-                
-                                ${data.footer.social.links.map(social => `
-                                    <a
-                                        href="${social.url}"
-                                        target="_blank"
-                                        class="hover:text-orange-400 transition duration-300 hover:scale-110" aria-label="social-links"
-                                    >
-                                        <i class="fa-brands fa-${social.platform}"></i>
-                                    </a>
-                                `).join("")}
-                
-                            </div>
-                
-                        </div>
-                
-                    </div>
-                
-                    <div class="border-t border-slate-700 py-6">
-                
-                        <p class="text-center text-sm text-gray-400">
-                            &copy; ${copyright} PraRoz. All rights reserved.
+    const contributeLinks = [
+        { label: "Submit a recipe", href: "/submit" },
+        { label: "Contact", href: "/contact" },
+        { label: "Newsletter", href: "/#newsletter" },
+        { label: "Sitemap", href: "/sitemap.xml" }
+    ];
+
+    const legalLinks = [
+        { label: "Privacy", href: "/privacy" },
+        { label: "Terms", href: "/terms" }
+    ];
+
+    const linkList = (links) => links
+        .map((link) => `
+            <li>
+                <a href="${link.href}" class="text-sm text-ink/70 transition-colors hover:text-clay dark:text-shell/70 dark:hover:text-saffron">
+                    ${link.label}
+                </a>
+            </li>
+        `)
+        .join("");
+
+    container.innerHTML = `
+        <footer class="mt-20 border-t border-ink/15 bg-paper dark:border-shell/15 dark:bg-night">
+            <div class="fw-container py-12 sm:py-16">
+                <div class="grid gap-10 lg:grid-cols-[1.6fr_0.8fr_0.8fr_0.5fr]">
+                    <div>
+                        <a href="/" class="inline-block font-display text-5xl leading-none tracking-[-0.04em] text-ink dark:text-shell">
+                            FOODWAYS
+                        </a>
+                        <p class="mt-3 font-mono text-[9px] uppercase tracking-[0.24em] text-clay dark:text-saffron">
+                            An Independent Food Journal
                         </p>
-
-                        <p class="text-center text-sm text-gray-400 italic">
-                            <span>Built by</span>
-                            <a href="#">Treqlo &trade;</a>
-                            <p class="text-center text-sm text-gray-400 italic">
-                                Building Modern Software for Tomorrow.
-                            </p>
+                        <p class="mt-5 max-w-sm text-sm leading-7 text-ink/65 dark:text-shell/65">
+                            Stories behind what we eat. A global food journal with Nigeria at the centre of its attention.
                         </p>
-                
                     </div>
-                
-                </footer>
-                `;
-            }
-        }
-    })
-    .catch(error => console.error("❌ ERROR Fetching Footer:", error));
 
+                    <div>
+                        <h2 class="fw-kicker">Read</h2>
+                        <ul class="mt-4 space-y-3">
+                            ${linkList(readLinks)}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h2 class="fw-kicker">Contribute</h2>
+                        <ul class="mt-4 space-y-3">
+                            ${linkList(contributeLinks)}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h2 class="fw-kicker">Legal</h2>
+                        <ul class="mt-4 space-y-3">
+                            ${linkList(legalLinks)}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="mt-12 flex flex-col gap-3 border-t border-ink/15 pt-6 sm:flex-row sm:items-center sm:justify-between dark:border-shell/15">
+                    <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-ink/50 dark:text-shell/50">
+                        &copy; ${year} FOODWAYS. All rights reserved.
+                    </p>
+                    <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-ink/50 dark:text-shell/50">
+                        Stories behind what we eat.
+                    </p>
+                </div>
+            </div>
+        </footer>
+    `;
 });

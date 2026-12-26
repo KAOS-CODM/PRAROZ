@@ -1,96 +1,108 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" type="text/css" href="/css/styles.css">         
-         
-        <link rel="stylesheet" type="text/css" href="/assets/fontawesome/css/all.min.css">
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
-        <link href="https://fonts.googleapis.com/css2?family=Tangerin&display=swap " rel="stylesheet">
-        <link rel="icon" type="image/png" href="/images/favicon.ico">
-    </head>
-    <body class="min-h-screen flex flex-col bg-stone-50 text-slate-800 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
 
-        <div class="background"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F1E8">
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    <link rel="icon" type="image/png" href="/images/favicon.ico">
+</head>
 
-        <header id="navbar-container"></header>
+<body class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+    <header id="navbar-container"></header>
 
-        <main class="mx-auto mb-10 mt-8 w-[95%] max-w-7xl px-2 sm:px-4 lg:px-0">
-            <!-- Theme Toggle -->
-            <button
-                id="theme-toggle"
-                class="fixed bottom-5 left-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-white text-black shadow-lg transition-all duration-300 hover:scale-110 hover:bg-slate-700 hover:dark:bg-slate-300 dark:bg-slate-700 dark:text-gray-300 dark:border dark:border-gray-700">
-                🌙
-            </button>
-            <div
-                id="content"
-                class="
-                    mx-auto
-                    max-w-5xl
-                    px-6
-                    py-10
-            
-                    [&_h1]:text-4xl
-                    [&_h1]:font-bold
-                    [&_h1]:mb-6
-                
-                    [&_h2]:text-3xl
-                    [&_h2]:font-semibold
-                    [&_h2]:mt-10
-                    [&_h2]:mb-5
-            
-                    [&_h3]:text-2xl
-                    [&_h3]:font-semibold
-                    [&_h3]:mt-8
-                    [&_h3]:mb-4
-                
-                    [&_p]:mb-5
-                    [&_p]:leading-8
-                    [&_p]:text-lg
-                    [&_p]:text-gray-700
-                    dark:[&_p]:text-gray-300
-                
-                    [&_strong]:font-semibold
-                    [&_strong]:text-orange-500
-            
-                    [&_em]:italic
-            
-                    [&_a]:text-orange-500
-                    hover:[&_a]:underline
-            
-                    [&_ul]:my-6
-                    [&_ul]:list-disc
-                    [&_ul]:pl-8
-                
-                    [&_ol]:my-6
-                    [&_ol]:list-decimal
-                    [&_ol]:pl-8
-            
-                    [&_li]:mb-3
-                    [&_li]:leading-8
-                
-                    [&_img]:rounded-xl
-                    [&_img]:shadow-lg
-                    [&_img]:mx-auto
-                ">
+    <main id="main-content" class="flex-1">
+        <section class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container py-12 sm:py-16 lg:py-20">
+                <p class="fw-kicker">Contact</p>
+
+                <h1 class="mt-5 max-w-4xl font-display text-5xl font-medium leading-[0.95] tracking-[-0.04em] text-ink sm:text-6xl lg:text-7xl dark:text-shell">
+                    Write to FOODWAYS.
+                </h1>
+
+                <p class="mt-7 max-w-2xl text-lg leading-8 text-ink/65 dark:text-shell/65">
+                    Questions, corrections, contributions or a recipe to share? Use one of the routes below.
+                </p>
             </div>
-            <div id="popupContainer"></div>
-                    
-        </main>
+        </section>
 
-        
+        <section class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container py-12 lg:py-16">
+                <div class="grid gap-x-10 gap-y-10 md:grid-cols-2">
+                    <a href="/contact-form" class="group block border-t border-ink/20 pt-5 dark:border-shell/20">
+                        <p class="fw-kicker">General enquiries</p>
+                        <h2 class="mt-3 font-display text-3xl font-medium tracking-[-0.02em] text-ink transition-colors group-hover:text-clay dark:text-shell dark:group-hover:text-saffron">
+                            Use the contact form
+                        </h2>
+                        <p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65">
+                            Questions, feedback and general messages reach the FOODWAYS inbox through the form.
+                        </p>
+                        <span class="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-clay dark:text-saffron">
+                            Open the form
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </span>
+                    </a>
 
-        <footer id="dynamic-footer"></footer>
+                    <a href="/contact-form" class="group block border-t border-ink/20 pt-5 dark:border-shell/20">
+                        <p class="fw-kicker">Corrections</p>
+                        <h2 class="mt-3 font-display text-3xl font-medium tracking-[-0.02em] text-ink transition-colors group-hover:text-clay dark:text-shell dark:group-hover:text-saffron">
+                            Report an error
+                        </h2>
+                        <p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65">
+                            If something is inaccurate, incomplete or broken, use the form and select “Report an Error”.
+                        </p>
+                        <span class="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-clay dark:text-saffron">
+                            Send a correction
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </span>
+                    </a>
 
-        <script src="/js/config.js"></script>
-        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-        <script src="/js/project.js" defer></script>
-        <script src="/js/navbar.js" defer></script>
-        <script src="/js/sidebar.js" defer></script>
-        <script src="/js/footer.js" defer></script>
-        <script src="/js/popup.js" defer></script>
-        <script src="/js/darkmode.js" defer></script>
-<script src="/js/reveal.js" defer></script>
-    </body>
+                    <a href="/submit" class="group block border-t border-ink/20 pt-5 dark:border-shell/20">
+                        <p class="fw-kicker">Recipes</p>
+                        <h2 class="mt-3 font-display text-3xl font-medium tracking-[-0.02em] text-ink transition-colors group-hover:text-clay dark:text-shell dark:group-hover:text-saffron">
+                            Submit a recipe
+                        </h2>
+                        <p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65">
+                            Share a dish with the journal. Submissions are reviewed before publication.
+                        </p>
+                        <span class="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-clay dark:text-saffron">
+                            Go to the form
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </span>
+                    </a>
+
+                    <a href="/privacy" class="group block border-t border-ink/20 pt-5 dark:border-shell/20">
+                        <p class="fw-kicker">Privacy</p>
+                        <h2 class="mt-3 font-display text-3xl font-medium tracking-[-0.02em] text-ink transition-colors group-hover:text-clay dark:text-shell dark:group-hover:text-saffron">
+                            Reader data
+                        </h2>
+                        <p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65">
+                            Read how the site handles personal information, including cookies and analytics.
+                        </p>
+                        <span class="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-clay dark:text-saffron">
+                            Read the policy
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </span>
+                    </a>
+                </div>
+
+                <p class="mt-12 max-w-2xl border-t border-ink/15 pt-5 text-sm leading-7 text-ink/55 dark:border-shell/15 dark:text-shell/55">
+                    Direct email addresses, office details and social channels are not listed here until they are verified for FOODWAYS.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <div id="dynamic-footer"></div>
+
+    <script src="/js/config.js" defer></script>
+    <script src="/js/navbar.js" defer></script>
+    <script src="/js/sidebar.js" defer></script>
+    <script src="/js/footer.js" defer></script>
+    <script src="/js/darkmode.js" defer></script>
+    <script src="/js/reveal.js" defer></script>
+</body>
+
 </html>

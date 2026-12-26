@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#F6F1E8">
+    <link rel="icon" type="image/png" href="/images/favicon.ico">
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+    <header id="navbar-container"></header>
+
+    <button
+        id="theme-toggle"
+        type="button"
+        class="fixed bottom-5 right-5 z-50 border border-ink/20 bg-paper px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell"
+        aria-label="Toggle dark mode"
+    >
+        Dark
+    </button>
+
+    <main id="main-content">
+        <section class="border-b border-ink/15 dark:border-shell/15">
+            <div class="fw-container py-10 sm:py-14 lg:py-16">
+                <p class="fw-kicker">The Journal</p>
+                <div class="mt-4 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+                    <div>
+                        <h1 class="max-w-4xl font-display text-[clamp(2.8rem,6vw,5.2rem)] font-medium leading-[0.94] tracking-[-0.04em] text-ink dark:text-shell">
+                            Stories behind what we eat.
+                        </h1>
+                        <p class="mt-5 max-w-2xl text-base leading-8 text-ink/68 dark:text-shell/68 sm:text-lg">
+                            Essays, guides, profiles and reporting from the FOODWAYS journal.
+                        </p>
+                    </div>
+                    <div class="lg:justify-self-end">
+                        <p class="font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+                            An Independent Food Journal
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="border-b border-ink/15 dark:border-shell/15" aria-labelledby="articles-heading">
+            <div class="fw-container py-10 lg:py-14">
+                <div class="flex flex-col gap-5 border-b border-ink/15 pb-5 dark:border-shell/15 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <p class="fw-kicker">Archive</p>
+                        <h2 id="articles-heading" class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink dark:text-shell sm:text-4xl">
+                            Latest from the journal
+                        </h2>
+                    </div>
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                        <label class="block">
+                            <span class="fw-meta">Format</span>
+                            <select id="articles-format" class="fw-select fw-input mt-2 min-w-[180px]">
+                                <option value="">All formats</option>
+                                <option value="feature">Feature</option>
+                                <option value="essay">Essay</option>
+                                <option value="profile">Profile</option>
+                                <option value="guide">Guide</option>
+                                <option value="recipe_story">Recipe story</option>
+                                <option value="news_note">News note</option>
+                                <option value="opinion">Opinion</option>
+                                <option value="column">Column</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="articles-status" class="sr-only" aria-live="polite"></div>
+                <div id="articles-list" class="mt-8" aria-live="polite">
+                    <div class="border-t border-ink/15 py-8 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/50 dark:border-shell/15 dark:text-shell/50">
+                        Loading articles...
+                    </div>
+                </div>
+
+                <nav id="articles-pagination" class="mt-10 hidden border-t border-ink/15 pt-6 dark:border-shell/15" aria-label="Articles pagination"></nav>
+            </div>
+        </section>
+    </main>
+
+    <div id="dynamic-footer"></div>
+
+    <script src="/js/config.js"></script>
+    <script src="/js/cms-api.js"></script>
+    <script src="/js/navbar.js" defer></script>
+    <script src="/js/sidebar.js" defer></script>
+    <script src="/js/footer.js" defer></script>
+    <script src="/js/darkmode.js" defer></script>
+    <script src="/js/reveal.js" defer></script>
+    <script src="/js/articles.js" defer></script>
+</body>
+</html>

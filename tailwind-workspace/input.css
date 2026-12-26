@@ -1,88 +1,121 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap");
 @import "tailwindcss";
+
 @source "../public/*.html";
 @source "../public/js/*.js";
+@source "../public/js/admin/*.js";
+@source "../views/admin/*.html";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-poppins: 'Poppins', sans-serif;
-    --font-open-sans: 'Open Sans', sans-serif;
-    --font-arial: 'Arial', sans-serif;
-    --font-roboto: 'Robot', sans-serif;
-    --font-helvetica: 'Helvetica', sans-serif;
-    --font-tangerine: 'Tangerin', cursive;
+    /* FOODWAYS type system */
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    /* Legacy font aliases kept for older pages */
+    --font-poppins: "Poppins", sans-serif;
+    --font-open-sans: "Open Sans", sans-serif;
+    --font-arial: "Arial", sans-serif;
+    --font-roboto: "Roboto", sans-serif;
+    --font-helvetica: "Helvetica", sans-serif;
+    --font-tangerine: "Tangerine", cursive;
+
+    /* FOODWAYS palette */
+    --color-paper: #F6F1E8;
+    --color-ink: #191713;
+    --color-clay: #A64B2A;
+    --color-olive: #3E4A3A;
+    --color-saffron: #D99A2B;
+    --color-night: #121110;
+    --color-shell: #EDE6DA;
+    --color-hairline: #D8D0C2;
 }
 
-@layer components {
-    .sidebar {
-        @apply fixed top-0 right-0 h-screen w-72 translate-x-full transition-transform duration-300 bg-white
+/* ==========================
+   Interactive Surface Tokens
+   ========================== */
+
+/* Light mode tokens */
+:root {
+    --fw-surface: #FFFFFF;
+    --fw-elevated: #F6F1E8;
+    --fw-primary-text: #191713;
+    --fw-secondary-text: #625B50;
+    --fw-border: #DED6C9;
+    --fw-hover: #F0EBE2;
+}
+
+/* Dark mode tokens */
+.dark {
+    --fw-surface: #24221E;
+    --fw-elevated: #2D2A25;
+    --fw-primary-text: #F6F1E8;
+    --fw-secondary-text: #C4BBAE;
+    --fw-border: #49443B;
+    --fw-hover: #37332D;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
     }
 
-    .sidebar.open {
-        @apply translate-x-0;
+    body {
+        @apply bg-paper font-sans text-ink antialiased dark:bg-night dark:text-shell;
     }
-}
 
-@utility transition-right{
-    transition: right 0.3s;
-}
-
-@utility transition-background{
-    transition: background 0.3s;
-}
-
-@utility transition-background-ease{
-    transition: background 0.3s ease;
-}
-
-@utility transition-card{
-    transition: transform 0.3s ease-in-out;
-}
-
-@utility transition-height{
-    transition: max-height 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
-}
-
-@layer base{
-
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: 'Poppins', sans-serif;
+    h1, h2, h3, h4 {
+        @apply font-display;
     }
-    
-    html, body {
-        overflow-y: auto;
-        height: 100vh;
-        width: 100vw;
-        display: flex;
-        flex-direction: column;
-        color: #333;
-        line-height: 1.6;
+
+    ::selection {
+        @apply bg-saffron text-ink;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-4 outline-clay dark:outline-saffron;
     }
 
     #toast-container {
-
-      z-index: 80;
+        z-index: 80;
     }
-    
+
     .modal-backdrop {
-      animation: fadeIn 180ms ease-out;
+        animation: fadeIn 180ms ease-out;
     }
 
-    /* Search bar animations */
     #search-input {
-        transition: all 0.3s ease;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    
-    #search-input:focus {
-        box-shadow: 0 4px 20px rgba(249, 115, 22, 0.1);
-    }
-    
+
     #search-results {
         animation: slideDown 0.2s ease-out;
     }
-    
+
+    #search-results::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    #search-results::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    #search-results::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 10px;
+    }
+
+    .dark #search-results::-webkit-scrollbar-thumb {
+        background: #374151;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
     @keyframes slideDown {
         from {
             opacity: 0;
@@ -93,66 +126,258 @@
             transform: translateY(0);
         }
     }
-    
-    /* Search result item hover effect */
-    #search-results a {
-        transition: all 0.2s ease;
-    }
-    
-    #search-results a:hover {
-        background-color: rgba(249, 115, 22, 0.05);
-    }
-    
-    /* Dark mode scrollbar */
-    #search-results::-webkit-scrollbar {
-        width: 6px;
-    }
-    
-    #search-results::-webkit-scrollbar-track {
-        background: transparent;
-    }
-    
-    #search-results::-webkit-scrollbar-thumb {
-        background: #d1d5db;
-        border-radius: 10px;
-    }
-    
-    .dark #search-results::-webkit-scrollbar-thumb {
-        background: #374151;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-      }
-      to {
-        opacity: 1;
-      }
-    }
 
     @keyframes popup {
         from {
             opacity: 0;
             transform: translateY(30px) scale(.95);
         }
-    
         to {
             opacity: 1;
             transform: translateY(0) scale(1);
         }
     }
 
-    /*input[type="file"] {
-        border: none;
-        background: #f0f0f0;
-        padding: 1px;
-        font-size: 14px;
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .fw-container {
+        @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12;
     }
 
-    .dark input[type="file"] {
-        border: none;
-        background: rgb(21, 15, 33);
-        padding: 1px;
-        font-size: 14px;
-    }*/
+    .fw-kicker {
+        @apply font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-clay dark:text-saffron;
+    }
+
+    .fw-meta {
+        @apply font-mono text-[10px] uppercase tracking-[0.16em] text-ink/60 dark:text-shell/60;
+    }
+
+    .fw-display {
+        @apply font-display font-medium tracking-[-0.02em];
+    }
+
+    .fw-rule {
+        @apply border-t border-ink/15 dark:border-shell/15;
+    }
+
+    .fw-link {
+        @apply inline-flex items-center gap-2 border-b border-ink/30 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-clay hover:text-clay dark:border-shell/30 dark:hover:border-saffron dark:hover:text-saffron;
+    }
+
+    .fw-button {
+        @apply inline-flex items-center justify-center gap-2 border border-ink bg-ink px-5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] text-paper transition-colors hover:border-clay hover:bg-clay dark:border-shell dark:bg-shell dark:text-night dark:hover:border-saffron dark:hover:bg-saffron;
+    }
+
+    .fw-button-ghost {
+        @apply inline-flex items-center justify-center gap-2 border border-ink/30 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors hover:border-clay hover:text-clay dark:border-shell/30 dark:hover:border-saffron dark:hover:text-saffron;
+    }
+
+    .fw-input {
+        @apply w-full border border-ink/25 bg-transparent px-4 py-3 font-sans text-sm text-ink placeholder:text-ink/40 focus:border-clay focus:outline-none dark:border-shell/25 dark:text-shell dark:placeholder:text-shell/40 dark:focus:border-saffron;
+    }
+
+    .fw-nav-link {
+        @apply font-mono text-[10px] uppercase tracking-[0.18em] text-ink/70 transition-colors hover:text-clay dark:text-shell/70 dark:hover:text-saffron;
+    }
+
+    .fw-sidebar {
+        @apply fixed inset-y-0 right-0 z-[80] w-[min(88vw,24rem)] translate-x-full overflow-y-auto border-l border-ink/15 bg-paper p-6 transition-transform duration-300 dark:border-shell/15 dark:bg-night;
+    }
+
+    .fw-sidebar.open {
+        @apply translate-x-0;
+    }
+
+    .fw-prose {
+        @apply text-base leading-8 text-ink/80 dark:text-shell/80;
+    }
+
+    .fw-prose p {
+        @apply mb-5;
+    }
+
+    .fw-prose h2 {
+        @apply mb-4 mt-10 text-2xl font-semibold text-ink dark:text-shell;
+    }
+
+    .fw-prose h3 {
+        @apply mb-3 mt-8 text-xl font-semibold text-ink dark:text-shell;
+    }
+
+    .fw-prose a {
+        @apply text-clay underline decoration-clay/30 underline-offset-4 hover:decoration-clay dark:text-saffron dark:decoration-saffron/30;
+    }
+
+    .fw-prose ul {
+        @apply my-5 list-disc pl-6;
+    }
+
+    .fw-prose ol {
+        @apply my-5 list-decimal pl-6;
+    }
+
+    .fw-prose li {
+        @apply mb-2;
+    }
+
+    .fw-prose strong {
+        @apply font-semibold text-ink dark:text-shell;
+    }
+
+    .fw-prose em {
+        @apply italic;
+    }
+
+    .fw-prose img {
+        @apply my-8 w-full;
+    }
+
+    /* ==========================
+       Interactive Surface Components
+       ========================== */
+
+    .fw-interactive-surface {
+        @apply bg-fw-surface text-fw-primary-text border border-fw-border;
+    }
+
+    .fw-interactive-surface:hover {
+        @apply bg-fw-hover;
+    }
+
+    .fw-interactive-surface:focus-visible {
+        @apply outline-2 outline-offset-4 outline-clay dark:outline-saffron;
+    }
+
+    .fw-interactive-surface:disabled {
+        @apply opacity-60;
+    }
+
+    /* Dropdown base */
+    .fw-dropdown {
+        @apply fw-interactive-surface;
+    }
+
+    .fw-dropdown-item {
+        @apply block px-3 py-2 text-sm text-fw-secondary-text hover:bg-fw-hover/50 dark:hover:bg-fw-hover/30 focus-visible:ring-2 focus-visible:ring-clay/40 data-[state=active]:bg-fw-hover/20 data-[state=active]:dark:hover:bg-fw-hover/40;
+    }
+
+    /* Accordion */
+    .fw-accordion {
+        @apply space-y-1;
+    }
+
+    .fw-accordion-trigger {
+        @apply fw-interactive-surface w-full flex items-start gap-3 p-3 text-left transition-colors hover:bg-fw-hover/20 dark:hover:bg-fw-hover/30 focus-visible:ring-2 focus-visible:ring-clay/40;
+    }
+
+    .fw-accordion-trigger[data-state=open] {
+        @apply fw-interactive-surface;
+    }
+
+    .fw-accordion-content {
+        @apply fw-interactive-surface border-t border-fw-border/10 dark:border-shell/10 divide-y divide-fw-border/10 dark:divide-shell/10;
+    }
+
+    /* Popover */
+    .fw-popover {
+        @apply fw-interactive-surface w-fit max-w-[260px] rounded-sm border border-fw-border shadow-md z-50;
+    }
+
+    /* Context menu */
+    .fw-context-menu {
+        @apply fw-popover;
+    }
+
+    /* Search suggestions */
+    .fw-search-suggestions {
+        @apply fw-popover fw-interactive-surface max-h-96 overflow-y-auto;
+    }
+
+    /* Filter chips */
+    .fw-filter-chip {
+        @apply inline-flex items-center gap-2 px-3 py-1.5 text-sm font-mono text-fw-secondary-text border border-fw-border/25 rounded-full hover:bg-fw-hover/20 dark:hover:bg-fw-hover/30 focus-visible:ring-2 focus-visible:ring-clay/40;
+    }
+
+    .fw-filter-chip[data-state=selected] {
+        @apply bg-fw-hover/20 dark:hover:bg-fw-hover/40;
+    }
+
+    /* Select native element */
+    .fw-select {
+        @apply fw-interactive-surface w-full px-3 py-2 text-sm text-fw-primary-text appearance-none bg-transparent border-0 rounded-none focus-visible:ring-2 focus-visible:ring-clay/40 cursor-pointer;
+    }
+
+    /* Custom arrow for theme-aware select */
+    .fw-select::after {
+        content: "";
+        position: absolute;
+        right: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%) rotate(45deg);
+        width: 0.75rem;
+        height: 0.75rem;
+        border: 2px solid var(--fw-secondary-text);
+        border-width: 0 0 2px;
+        opacity: 0.7;
+        transition: opacity 0.2s;
+    }
+
+    .dark .fw-select::after {
+        border-color: var(--fw-secondary-text);
+        opacity: 1;
+    }
+
+    /* Option list */
+    .fw-option {
+        @apply block px-3 py-2 text-sm text-fw-primary-text hover:bg-fw-hover/20 dark:hover:bg-fw-hover/30 focus-visible:bg-fw-hover/20 cursor-pointer;
+    }
+
+    .fw-recipe-row {
+        @apply grid gap-5 border-t border-ink/15 py-6 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-start dark:border-shell/15;
+    }
+
+    .fw-recipe-image {
+        @apply aspect-[4/3] overflow-hidden bg-shell dark:bg-white/5;
+    }
+
+    .fw-recipe-image img {
+        @apply h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03];
+    }
+
+}
+
+/* Normalise the legacy recipe mount so editorial sections control their own layout. */
+#recipe-container {
+    @apply mx-auto block w-full max-w-none border-0 bg-transparent p-0 shadow-none;
+}
+
+@utility transition-right {
+    transition: right 0.3s;
+}
+
+@utility transition-background {
+    transition: background 0.3s;
+}
+
+@utility transition-background-ease {
+    transition: background 0.3s ease;
+}
+
+@utility transition-card {
+    transition: transform 0.3s ease-in-out;
+}
+
+@utility transition-height {
+    transition: max-height 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
 }

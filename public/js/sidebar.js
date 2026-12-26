@@ -1,68 +1,54 @@
 document.addEventListener("navbarLoaded", () => {
-
     const menuBtn = document.getElementById("menuBtn");
+    const closeBtn = document.getElementById("closeMenuBtn");
     const sidebar = document.getElementById("sidebar");
+    const backdrop = document.getElementById("sidebar-backdrop");
     const menuIcon = document.getElementById("menuIcon");
 
     if (!menuBtn || !sidebar) return;
 
-    menuBtn.addEventListener("click", () => {
+    let isOpen = false;
 
-        const open = sidebar.classList.contains("translate-x-0");
+    const setOpen = (open, { focus = true } = {}) => {
+        isOpen = open;
+
+        sidebar.classList.toggle("open", open);
+        sidebar.setAttribute("aria-hidden", String(!open));
+        sidebar.inert = !open;
+
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+
+        if (backdrop) backdrop.classList.toggle("hidden", !open);
+
+        document.body.classList.toggle("overflow-hidden", open);
+
+        if (menuIcon) {
+            menuIcon.classList.toggle("fa-bars", !open);
+            menuIcon.classList.toggle("fa-xmark", open);
+        }
 
         if (open) {
-            sidebar.classList.remove("translate-x-0");
-            sidebar.classList.add("translate-x-full");
-
-            menuIcon.classList.remove("fa-times");
-            menuIcon.classList.add("fa-bars");
-        } else {
-            sidebar.classList.remove("translate-x-full");
-            sidebar.classList.add("translate-x-0");
-
-            menuIcon.classList.remove("fa-bars");
-            menuIcon.classList.add("fa-times");
+            const firstLink = sidebar.querySelector("a, button");
+            firstLink?.focus();
+        } else if (focus) {
+            menuBtn.focus();
         }
+    };
+
+    setOpen(false, { focus: false });
+
+    menuBtn.addEventListener("click", () => setOpen(!isOpen));
+    closeBtn?.addEventListener("click", () => setOpen(false));
+    backdrop?.addEventListener("click", () => setOpen(false));
+
+    sidebar.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setOpen(false));
     });
 
-});
-
-/*document.addEventListener("DOMContentLoaded", () => {
-    console.log("📌 Sidebar script loaded");
-
-    const menuBtn = document.getElementById("menuBtn");
-    const sidebar = document.getElementById("sidebar");
-    const menuIcon = document.getElementById("menuIcon");
-
-    if (!menuBtn || !sidebar) {
-        console.warn("⚠️ Sidebar elements (#menuBtn, #sidebar) not found. Skipping sidebar setup.");
-        return;
-    }
-
-    menuBtn.addEventListener("click", (event) => {
-        sidebar.classList.toggle("translate-x-full");
-        sidebar.classList.toggle("translate-x-0");
-    
-        if (sidebar.classList.contains("translate-x-0")) {
-            menuIcon.classList.remove("fa-bars");
-            menuIcon.classList.add("fa-times");
-        } else {
-            menuIcon.classList.remove("fa-times");
-            menuIcon.classList.add("fa-bars");
-        }
-    
-        event.stopPropagation();
-    });
-
-    document.addEventListener("click", (event) => {
-        if (!sidebar.contains(event.target) && !menuBtn.contains(event.target)) {
-    
-            sidebar.classList.remove("translate-x-0");
-            sidebar.classList.add("translate-x-full");
-    
-            menuIcon.classList.remove("fa-times");
-            menuIcon.classList.add("fa-bars");
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && isOpen) {
+            setOpen(false);
         }
     });
 });
-*/

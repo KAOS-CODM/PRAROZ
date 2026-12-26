@@ -57,10 +57,25 @@ document.addEventListener("DOMContentLoaded", () => {
         applyTheme(prefersDark ? "dark" : "light");
     }
 
+    const updateThemeButton = (isDark) => {
+        if (!toggleButton) return;
+
+        toggleButton.className =
+            "fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 border border-ink/20 bg-paper px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell";
+
+        toggleButton.innerHTML = `
+            <i class="fa-solid ${isDark ? "fa-sun" : "fa-moon"}" aria-hidden="true"></i>
+            <span>${isDark ? "Light" : "Dark"}</span>
+        `;
+
+        const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+        toggleButton.setAttribute("aria-label", label);
+        toggleButton.setAttribute("aria-pressed", String(isDark));
+        toggleButton.setAttribute("title", label);
+    };
+
     if (toggleButton) {
-        toggleButton.textContent = html.classList.contains("dark")
-            ? "☀️"
-            : "🌙";
+        updateThemeButton(html.classList.contains("dark"));
     }
 
     // -------------------------
@@ -80,9 +95,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (toggleButton) {
         toggleButton.addEventListener("click", () => {
             const isDark = html.classList.toggle("dark");
-    
-            toggleButton.textContent = isDark ? "☀️" : "🌙";
-    
+
+            updateThemeButton(isDark);
+
             setCookie(
                 "theme",
                 isDark ? "dark" : "light",
@@ -111,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const notice = document.createElement("div");
     
         notice.className =
-            "fixed bottom-5 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-3 rounded-lg bg-slate-800 text-white px-5 py-3 shadow-xl max-w-md text-sm";
+            "fixed bottom-4 left-1/2 z-[9999] flex max-w-md -translate-x-1/2 items-center gap-3 border border-ink/20 bg-paper px-4 py-3 text-xs text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell";
     
         notice.innerHTML = `
             <span>
@@ -122,7 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const button = document.createElement("button");
     
         button.className =
-            "rounded bg-slate-600 hover:bg-slate-500 px-3 py-1 transition";
+            "shrink-0 border border-ink/20 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] transition-colors hover:border-clay hover:text-clay dark:border-shell/20 dark:hover:border-saffron dark:hover:text-saffron";
     
         button.textContent = "Got it";
     
@@ -198,7 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const notice = document.createElement("div");
 
         notice.className =
-            "fixed bottom-5 left-1/2 -translate-x-1/2 z-[9999] flex items-center gap-3 rounded-lg bg-slate-800 text-white px-5 py-3 shadow-xl max-w-md text-sm";
+            "fixed bottom-4 left-1/2 z-[9999] flex max-w-md -translate-x-1/2 items-center gap-3 border border-ink/20 bg-paper px-4 py-3 text-xs text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell";
 
         notice.innerHTML = `
             <span>
@@ -209,7 +224,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const button = document.createElement("button");
 
         button.className =
-            "rounded bg-slate-600 hover:bg-slate-500 px-3 py-1 transition";
+            "shrink-0 border border-ink/20 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] transition-colors hover:border-clay hover:text-clay dark:border-shell/20 dark:hover:border-saffron dark:hover:text-saffron";
 
         button.textContent = "Got it";
 

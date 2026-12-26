@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="theme-color" content="#F6F1E8">
+        <link rel="icon" type="image/png" href="/images/favicon.ico">
+        <link rel="stylesheet" href="/css/styles.css">
+        <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    </head>
+    <body class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+        <header id="navbar-container"></header>
+
+        <main id="main-content" class="fw-container py-10 sm:py-14">
+            <div id="content" class="min-w-0"></div>
+
+            <section class="mt-10 border-t border-ink/15 pt-8 dark:border-shell/15" aria-label="Recipe collection">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                    <div class="min-w-0">
+                        <p class="fw-kicker">Browse the collection</p>
+                        <h2 id="category-collection-title" class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Recipes</h2>
+                    </div>
+                    <div class="grid w-full gap-3 sm:grid-cols-2 lg:max-w-xl">
+                        <label class="block min-w-0">
+                            <span class="fw-meta">Search in category</span>
+                            <input id="category-search" type="search" class="fw-input mt-2" placeholder="Search recipes..." />
+                        </label>
+                        <label class="block min-w-0">
+                            <span class="fw-meta">Sort</span>
+                            <select id="category-sort" class="fw-input mt-2">
+                                <option value="newest">Newest</option>
+                                <option value="az">A–Z</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="category-nav" class="mt-6 flex flex-wrap gap-2" aria-label="Recipe categories"></div>
+
+                <div id="recipe-container" class="mt-8 min-w-0"></div>
+                <div id="pagination"></div>
+            </section>
+        </main>
+
+        <button
+            id="theme-toggle"
+            type="button"
+            class="fixed bottom-5 right-5 z-50 border border-ink/20 bg-paper px-3 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink shadow-sm dark:border-shell/20 dark:bg-night dark:text-shell"
+            aria-label="Toggle dark mode">
+            Dark
+        </button>
+
+        <footer id="dynamic-footer"></footer>
+
+        <script src="/js/config.js"></script>
+        <script src="/js/project.js" defer></script>
+        <script src="/js/navbar.js" defer></script>
+        <script src="/js/sidebar.js" defer></script>
+        <script src="/js/footer.js" defer></script>
+        <script src="/js/darkmode.js" defer></script>
+    </body>
+</html>

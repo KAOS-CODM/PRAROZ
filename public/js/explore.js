@@ -13,29 +13,36 @@
   showEmptyState()
 */
 
-const FALLBACK_IMAGE = '/images/thumbnail/praroz-thumbnail.webp';
+const FALLBACK_IMAGE = '/images/foodways-fallback.svg';
+  (function ensureEditorialCards(){ if(window.FoodwaysEditorialCards){window.FoodwaysEditorialCards.install();return;} if(document.getElementById('fw-editorial-cards-script')) return; const s=document.createElement('script'); s.id='fw-editorial-cards-script'; s.src='/js/editorial-cards.js'; s.defer=true; document.head.appendChild(s); })();
 
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
 }
 
 function normalizeImageUrlMaybe(imageUrl) {
   if (!imageUrl) return imageUrl;
-  if (!/^https?:\/\//i.test(imageUrl)) {
-    if (imageUrl.startsWith('/')) return imageUrl;
-    return `${window.API_BASE_URL}/${imageUrl}`;
-  }
-  return imageUrl;
+  if (/^https?:\/\//i.test(imageUrl)) return imageUrl;
+  if (imageUrl.startsWith('/')) return imageUrl;
+  return `${window.API_BASE_URL.replace(/\/api$/, '')}/${imageUrl}`;
 }
 
 function safeImageSrc(imageUrl) {
   const src = normalizeImageUrlMaybe(imageUrl);
   return src || FALLBACK_IMAGE;
+}
+
+function slugify(value) {
+  return String(value || '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w-]/g, '');
 }
 
 function pluralize(count, singular, plural) {
@@ -45,73 +52,123 @@ function pluralize(count, singular, plural) {
   return plural || `${singular}s`;
 }
 
+const CANONICAL_CATEGORIES = [
+  { slug: 'desserts-baking', name: 'Desserts & Baking', description: 'Cakes, pastries and sweet things worth lingering over.' },
+  { slug: 'burgers-sandwiches', name: 'Burgers & Sandwiches', description: 'Handheld comfort, layered and generously made.' },
+  { slug: 'pizza', name: 'Pizza', description: 'Blistered crusts, familiar slices and generous toppings.' },
+  { slug: 'pasta-noodles', name: 'Pasta & Noodles', description: 'Bowls of comfort, sauced, tossed and deeply satisfying.' },
+  { slug: 'rice-grains', name: 'Rice & Grains', description: 'The dishes that anchor tables across cultures.' },
+  { slug: 'soups-stews', name: 'Soups & Stews', description: 'Slow pots, deep flavour and warmth in every spoonful.' },
+  { slug: 'snacks-small-chops', name: 'Snacks & Small Chops', description: 'Small bites for gatherings, cravings and in-between moments.' },
+  { slug: 'main-dishes', name: 'Main Dishes', description: 'The centrepiece meals that bring people to the table.' },
+  { slug: 'breakfast', name: 'Breakfast', description: 'Morning plates to start the day with care.' },
+  { slug: 'drinks', name: 'Drinks', description: 'Refreshers, sips and pours for every kind of occasion.' }
+];
+
+const CATEGORY_BY_SLUG = CANONICAL_CATEGORIES.reduce((acc, c) => { acc[c.slug] = c; return acc; }, {});
+
+function canonicalCategorySlug(value) {
+  const raw = String(value || '').trim().toLowerCase();
+  if (!raw) return '';
+  if (CATEGORY_BY_SLUG[raw]) return raw;
+  const normalized = raw.replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+  if (CATEGORY_BY_SLUG[normalized]) return normalized;
+  // legacy mappings
+  const legacy = { desserts: 'desserts-baking', burgers: 'burgers-sandwiches', pasta: 'pasta-noodles', appetizer: 'snacks-small-chops', appetizers: 'snacks-small-chops' };
+  return legacy[normalized] || normalized;
+}
+
+function categoryDisplayName(slugOrName) {
+  const slug = canonicalCategorySlug(slugOrName);
+  if (CATEGORY_BY_SLUG[slug]) return CATEGORY_BY_SLUG[slug].name;
+  const s = String(slugOrName || '').trim();
+  if (!s) return 'Other';
+  return s.split('-').map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w).join(' ');
+}
+
+function categoryDescription(slugOrName) {
+  const slug = canonicalCategorySlug(slugOrName);
+  if (CATEGORY_BY_SLUG[slug]) return CATEGORY_BY_SLUG[slug].description;
+  return `Recipes from the ${categoryDisplayName(slugOrName).toLowerCase()} archive.`;
+}
+
 function toSubtitle(categoryName) {
-  // Premium but simple, automatically generated.
-  const name = String(categoryName || '').trim();
-  if (!name) return 'Curated recipes waiting for you.';
-  return `Curated ${name.toLowerCase()} ideas, ready to cook.`;
+  return categoryDescription(categoryName);
 }
 
-function toCategoryName(maybe) {
-  const v = String(maybe || '').trim();
-  return v ? v : 'Other';
-}
+function mergeCanonicalCategories(apiCategories) {
+  const list = Array.isArray(apiCategories) ? apiCategories : [];
+  const bySlug = new Map();
+  for (const item of list) {
+    const slug = canonicalCategorySlug(item?.name || item?.slug || '');
+    if (!slug) continue;
+    if (!bySlug.has(slug)) bySlug.set(slug, item);
+  }
 
-function normalizeCategoryForGrouping(maybe) {
-  const v = String(maybe || '').trim();
-  return v ? v : 'Other';
+  return CANONICAL_CATEGORIES.map((cat) => {
+    const found = bySlug.get(cat.slug);
+    const recipes = Array.isArray(found?.recipes) ? found.recipes : [];
+    return {
+      slug: cat.slug,
+      name: cat.name,
+      description: cat.description,
+      count: Number(found?.count || 0),
+      image: found?.image || recipes[0]?.image || '',
+      recipes: recipes
+    };
+  });
 }
 
 function groupRecipesByCategory(recipes) {
   const list = Array.isArray(recipes) ? recipes : [];
-
   const map = new Map();
-
   for (const recipe of list) {
-    const name = normalizeCategoryForGrouping(recipe?.category);
-    if (!map.has(name)) map.set(name, []);
-    map.get(name).push(recipe);
+    const slug = canonicalCategorySlug(recipe?.category);
+    if (!slug) continue;
+    if (!map.has(slug)) map.set(slug, []);
+    map.get(slug).push(recipe);
   }
-
-  const grouped = Array.from(map.entries()).map(([name, recipesForName]) => ({
-    name,
-    count: recipesForName.length,
-    recipes: recipesForName,
+  return CANONICAL_CATEGORIES.map((cat) => ({
+    slug: cat.slug,
+    name: cat.name,
+    description: cat.description,
+    count: (map.get(cat.slug) || []).length,
+    recipes: (map.get(cat.slug) || [])
   }));
-
-  grouped.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-  return grouped;
 }
 
 function showEmptyState(container, { message = 'No recipes have been published yet.' } = {}) {
   if (!container) return;
 
   container.innerHTML = `
-    <div class="mx-auto flex max-w-xl flex-col items-center rounded-[1.25rem] border border-stone-200 bg-white p-10 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <div class="mb-5 inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">
-        <i class="fa-solid fa-bowl-food text-2xl"></i>
-      </div>
-      <h3 class="text-2xl font-semibold text-slate-900 dark:text-white">Nothing to browse</h3>
-      <p class="mt-3 text-base leading-8 text-slate-600 dark:text-slate-300">${escapeHtml(message)}</p>
+    <div class="border-t border-ink/15 py-10 dark:border-shell/15">
+      <p class="fw-kicker">Nothing to browse</p>
+      <h3 class="mt-3 font-display text-3xl font-medium tracking-[-0.02em] text-ink dark:text-shell">
+        The archive is being prepared.
+      </h3>
+      <p class="mt-3 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">
+        ${escapeHtml(message)}
+      </p>
     </div>
   `;
 }
 
 function createCategoryCard(category) {
   const name = category?.name || 'Other';
+  const slug = category?.slug || canonicalCategorySlug(name);
   const count = Number(category?.count || 0);
   const recipes = Array.isArray(category?.recipes) ? category.recipes : [];
+  const description = category?.description || categoryDescription(slug || name);
 
   const previews = recipes.slice(0, 3);
-
   const thumbsHtml = previews
     .map((r) => {
       const src = safeImageSrc(r?.image);
       return `
         <img
           src="${escapeHtml(src)}"
-          alt="${escapeHtml(name)} preview"
-          class="h-16 w-16 rounded-xl object-cover ring-1 ring-white/40 shadow-sm dark:ring-white/10"
+          alt=""
+          class="h-12 w-12 object-cover bg-shell dark:bg-white/5"
           loading="lazy"
           data-fallback="true"
         />
@@ -120,85 +177,57 @@ function createCategoryCard(category) {
     .join('');
 
   const missing = Math.max(0, 3 - previews.length);
-  const placeholders = Array.from({ length: missing }).map(() => {
-    return `
-      <div class="h-16 w-16 rounded-xl bg-stone-100 dark:bg-slate-900 ring-1 ring-white/40 dark:ring-white/10"></div>
-    `;
-  });
+  const placeholders = Array.from({ length: missing }).map(() => `
+      <div class="h-12 w-12 bg-shell/70 dark:bg-white/5 border border-ink/5 dark:border-shell/10" aria-hidden="true"></div>
+  `).join('');
 
   const pluralText = `${count} ${pluralize(count, 'Recipe', 'Recipes')}`;
-  const categorySlug = name
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, "-")
-      .replace(/[^\w-]/g, "");
-  
-  const href = `/${categorySlug}`;
-  // Category link: /explore?category=Desserts
-  //const href = `/${encodeURIComponent(name)}`;
+  const href = `/${encodeURIComponent(slug || name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, ''))}`;
 
   return `
-    <a href="${href}" class="group">
-      <article
-        class="h-full overflow-hidden rounded-[1.25rem] border border-stone-200 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900"
-      >
-        <div class="relative">
-          <div class="absolute inset-0 bg-linear-to-t from-black/35 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90"></div>
-
-          <div class="relative p-6">
-            <div class="flex items-start justify-between gap-4">
-              <div>
-                <h3 class="text-xl font-semibold leading-7 text-slate-900 transition-colors duration-300 group-hover:text-orange-600 dark:text-white">
-                  ${escapeHtml(name)}
-                </h3>
-                <p class="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                  ${escapeHtml(toSubtitle(name))}
-                </p>
-              </div>
-
-              <span
-                class="inline-flex items-center rounded-full bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-600 transition-colors duration-300 group-hover:bg-orange-100 dark:bg-orange-500/10 dark:text-orange-300"
-              >
-                ${escapeHtml(pluralText)}
-              </span>
-            </div>
-
-            <div class="mt-5 flex items-center gap-2">
-              <div class="flex -space-x-3">
-                ${thumbsHtml}
-              </div>
-              ${placeholders.join('')}
-            </div>
-
-            <div class="mt-6">
-              <span class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 dark:text-slate-400">
-                Browse
-                <i class="fas fa-arrow-right"></i>
-              </span>
-            </div>
-          </div>
+    <a href="${href}" class="group block border-t border-ink/15 py-6 dark:border-shell/15">
+      <div class="flex items-start justify-between gap-5">
+        <div>
+          <h3 class="font-display text-2xl font-medium leading-tight tracking-[-0.01em] text-ink transition-colors group-hover:text-clay dark:text-shell dark:group-hover:text-saffron">
+            ${escapeHtml(name)}
+          </h3>
+          <p class="mt-2 max-w-sm text-sm leading-6 text-ink/60 dark:text-shell/60">
+            ${escapeHtml(description)}
+          </p>
         </div>
-      </article>
+
+        <span class="shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/50 dark:text-shell/50">
+          ${escapeHtml(pluralText)}
+        </span>
+      </div>
+
+      <div class="mt-5 flex items-center gap-2" aria-hidden="true">
+        ${thumbsHtml}
+        ${placeholders}
+      </div>
+
+      <span class="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-clay dark:text-saffron">
+        Browse
+        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+      </span>
     </a>
   `;
 }
 
 function renderFeaturedCategories(container, groupedCategories) {
   if (!container) return;
-
   const list = Array.isArray(groupedCategories) ? groupedCategories : [];
   if (!list.length) {
     showEmptyState(container);
     return;
   }
-
   const featured = list
     .slice()
-    .sort((a, b) => b.count - a.count)
+    .sort((a, b) => (b.count - a.count) || a.name.localeCompare(b.name))
     .slice(0, 6);
 
   container.innerHTML = `
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+    <div class="grid gap-x-10 md:grid-cols-2">
       ${featured.map(createCategoryCard).join('')}
     </div>
   `;
@@ -206,15 +235,13 @@ function renderFeaturedCategories(container, groupedCategories) {
 
 function renderCategoryGrid(container, groupedCategories) {
   if (!container) return;
-
   const list = Array.isArray(groupedCategories) ? groupedCategories : [];
   if (!list.length) {
     showEmptyState(container, { message: 'No recipes have been published yet.' });
     return;
   }
-
   container.innerHTML = `
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid gap-x-10 sm:grid-cols-2 xl:grid-cols-3">
       ${list.map(createCategoryCard).join('')}
     </div>
   `;
@@ -254,60 +281,52 @@ function renderLatestRecipes(sectionContainer, recipes) {
   // Reuse existing premium recipe cards from project.js? We can’t.
   // So render a minimal grid consistent with Explore feel.
   sectionContainer.innerHTML = `
-    <div class="space-y-10">
-      <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div class="flex items-center gap-3">
-          <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Latest recipes</h2>
-          <span class="rounded-full bg-orange-100 px-4 py-2 text-sm font-semibold text-orange-600 dark:bg-orange-500 dark:text-orange-300">
-            ${sorted.length} ${pluralize(sorted.length, 'Recipe', 'Recipes')}
-          </span>
-        </div>
+    <div class="space-y-6">
+      <div class="flex items-center justify-between gap-4 border-b border-ink/15 pb-4 dark:border-shell/15">
+        <p class="fw-meta">${sorted.length} ${pluralize(sorted.length, 'Recipe', 'Recipes')}</p>
       </div>
 
-      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      <div class="grid gap-x-10 sm:grid-cols-2">
         ${sorted
           .map((r) => {
             const name = r?.title || r?.name || 'Recipe';
-            const cat = r?.category || 'Other';
-            const categorySlug = String(cat).toLowerCase();
-            const slugBase = (r?.slug || name).toString().toLowerCase().trim();
-            const recipeSlug = slugBase
-              .replace(/\s+/g, '-')
-              .replace(/[^\w-]/g, '');
-
-            const href = `/recipes/${encodeURIComponent(categorySlug)}/${encodeURIComponent(recipeSlug)}`;
+            const catSlug = canonicalCategorySlug(r?.category || '');
+            const cat = categoryDisplayName(catSlug || r?.category || 'Other');
+            const recipeSlug = (r?.slug || slugify(name)).toString().trim();
+            const href = `/recipes/${encodeURIComponent(recipeSlug)}`;
             const src = safeImageSrc(r?.image);
+            const meta = [
+              r?.prep_time ? `Prep ${r.prep_time}` : '',
+              r?.cook_time ? `Cook ${r.cook_time}` : '',
+              r?.servings ? `Serves ${r.servings}` : ''
+            ].filter(Boolean);
 
             return `
-              <a href="${href}" class="group">
-                <article class="h-full overflow-hidden rounded-[1.25rem] border border-stone-200 bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-                  <div class="relative">
-                    <div class="absolute inset-0 bg-linear-to-t from-black/35 to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-90"></div>
-                    <img
-                      src="${escapeHtml(src)}"
-                      alt="${escapeHtml(name)}"
-                      loading="lazy"
-                      class="h-56 w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                      data-fallback="true"
-                    />
-                    <div class="absolute left-4 top-4">
-                      <span class="inline-flex items-center rounded-full bg-white/90 px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-orange-600 shadow-sm dark:bg-slate-900/60">
-                        ${escapeHtml(String(cat).toUpperCase())}
-                      </span>
+              <a href="${href}" class="fw-recipe-row group">
+                <div>
+                  <p class="fw-kicker">${escapeHtml(cat)}</p>
+                  <h3 class="mt-2 font-display text-2xl font-medium leading-tight tracking-[-0.01em] text-ink transition-colors group-hover:text-clay dark:text-shell dark:group-hover:text-saffron">
+                    ${escapeHtml(name)}
+                  </h3>
+                  ${r?.description ? `
+                    <p class="mt-2 line-clamp-2 text-sm leading-7 text-ink/60 dark:text-shell/60">
+                      ${escapeHtml(r.description)}
+                    </p>
+                  ` : ''}
+                  ${meta.length ? `
+                    <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/50 dark:text-shell/50">
+                      ${meta.map((item) => `<span>${escapeHtml(item)}</span>`).join('')}
                     </div>
-                  </div>
-                  <div class="p-5">
-                    <h3 class="text-lg font-semibold leading-7 text-slate-900 transition-colors duration-300 group-hover:text-orange-600 dark:text-white">
-                      ${escapeHtml(name)}
-                    </h3>
-                    <div class="mt-4 flex items-center justify-between">
-                      <span class="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-600 dark:bg-orange-500/10 dark:text-orange-300">
-                        View recipe
-                        <i class="fas fa-arrow-right"></i>
-                      </span>
-                    </div>
-                  </div>
-                </article>
+                  ` : ''}
+                  <span class="mt-4 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-clay dark:text-saffron">
+                    Read recipe
+                    <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                  </span>
+                </div>
+
+                <div class="fw-recipe-image">
+                  <img src="${escapeHtml(src)}" alt="" loading="lazy" data-fallback="true" />
+                </div>
               </a>
             `;
           })
@@ -321,105 +340,34 @@ function renderHero(contentsExplore, contentContainer) {
   if (!contentContainer) return;
 
   const c = contentsExplore || {};
-  const title = c.title || 'Explore Recipes';
+  const title = c.title || 'The Journal';
   const descriptionParts = Array.isArray(c.description) ? c.description : [];
   const descriptionHtml = descriptionParts.join('');
-  const imageUrl = safeImageSrc(c.image);
-  const ctaTitle = c.ctaTitle || '';
-  const ctaDescriptionParts = Array.isArray(c.ctaDescription) ? c.ctaDescription : [];
-  const ctaDescriptionHtml = ctaDescriptionParts.join('');
-  const ctaButton = c.ctaButton || '';
 
   contentContainer.innerHTML = `
-    <section
-        class="relative overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900"
-        data-reveal="up"
-    >
+    <section class="border-b border-ink/15 pb-10 dark:border-shell/15" data-reveal="up">
+      <p class="fw-kicker">Explore FOODWAYS</p>
 
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.16),transparent_40%)]"></div>
-        <div class="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-orange-500/15 blur-3xl dark:bg-orange-500/10"></div>
+      <h1 class="mt-4 max-w-4xl font-display text-5xl font-medium leading-[0.95] tracking-[-0.03em] text-ink sm:text-6xl lg:text-7xl dark:text-shell">
+        ${escapeHtml(title)}
+      </h1>
 
-        <div class="relative grid gap-10 px-6 py-10 sm:px-8 sm:py-12 lg:grid-cols-[1.15fr_0.85fr] lg:px-12 lg:py-14">
-            <div class="space-y-7">
-                <div class="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-700 dark:border-orange-500 dark:bg-orange-500 dark:text-orange-300">
-                    <i class="fa-solid fa-fire"></i>
-                    ${escapeHtml(title)} • Premium recipes
-                </div>
-
-                <div class="space-y-4">
-                    <h1 class="text-4xl font-black leading-[0.95] text-slate-900 sm:text-5xl lg:text-6xl dark:text-white">
-                        ${escapeHtml(title)}
-                    </h1>
-                    <div class="max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300">
-                        ${descriptionHtml}
-                    </div>
-                </div>
-
-                <div class="flex flex-wrap gap-2 text-sm">
-                    <span class="rounded-full border border-stone-200 bg-white px-3 py-2 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                        Step-by-step clarity
-                    </span>
-                    <span class="rounded-full border border-stone-200 bg-white px-3 py-2 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                        Cozy, everyday flavors
-                    </span>
-                    <span class="rounded-full border border-stone-200 bg-white px-3 py-2 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                        Built to impress
-                    </span>
-                </div>
-            </div>
-
-            <div class="relative overflow-hidden rounded-[1.25rem] border border-stone-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900 h-fit">
-                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(249,115,22,0.16),transparent_40%)]"></div>
-                <div class="gap-8  md:grid-cols-[1fr_0.9fr] md:items-center">
-                    <div class="space-y-4">
-                        ${ctaTitle ? `<p class="text-sm font-semibold uppercase tracking-[0.25em] text-orange-600 dark:text-orange-400">${escapeHtml(ctaTitle)}</p>` : ''}
-                        ${ctaDescriptionHtml ? `<div class="text-base leading-7 text-slate-600 dark:text-slate-300">${ctaDescriptionHtml}</div>` : ''}
-                        ${ctaButton ? `
-                            <a href="/explore" class="inline-flex items-center justify-center rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-500 transition hover:bg-orange-600 focus:outline-none focus:ring-4 focus:ring-orange-200">
-                            ${escapeHtml(ctaButton)}
-                            <i class="fa-solid fa-arrow-right ml-2"></i>
-                            </a>
-                        ` : ''}
-                    </div>
-                    <div class="absolute inset-0 bg-linear-to-t from-black/40 to-transparent opacity-70"></div>
-                        <img
-                            src="${escapeHtml(imageUrl)}"
-                            alt="${escapeHtml(title)}"
-                            class="h-72 w-full object-cover transition-transform duration-700 hover:scale-[1.02]"
-                            loading="eager"
-                            data-fallback="true"
-                        />
-                    </div>
-
-                    <div class="relative p-6">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-700 dark:bg-orange-500 dark:text-orange-300">
-                                ${escapeHtml(title)}
-                            </span>
-                            <span class="text-sm font-semibold text-slate-500 dark:text-slate-300">
-                                Curated selection
-                            </span>
-                        </div>
-                    
-                        <h2 class="mt-4 text-2xl font-semibold text-white">
-                            <span class="text-white">Find</span> your next favorite.
-                        </h2>
-                    
-                        <p class="mt-2 text-sm leading-7 text-slate-200">
-                            Browse the recipes below—premium flavors, modern presentation.
-                        </p>
-                    
-                        <a
-                            href="#all-categories-grid"
-                            class="mt-5 inline-flex items-center justify-center rounded-full border border-white/30 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition hover:bg-orange-50 focus:outline-none focus:ring-4 focus:ring-orange-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                        >
-                            Browse all recipes
-                            <i class="fa-solid fa-arrow-right ml-2"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
+      <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_0.45fr] lg:items-start">
+        <div class="fw-prose max-w-2xl">
+          ${descriptionHtml}
         </div>
+
+        <div class="border-t border-ink/15 pt-4 dark:border-shell/15">
+          <p class="fw-meta">Discover</p>
+          <p class="mt-3 text-sm leading-7 text-ink/60 dark:text-shell/60">
+            Journal stories, recipe categories and dishes from the FOODWAYS archive.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-4">
+            <a href="#explore-stories" class="fw-link">Browse stories</a>
+            <a href="#all-categories-grid" class="fw-link">Browse recipes</a>
+          </div>
+        </div>
+      </div>
     </section>
   `;
 }
@@ -433,116 +381,263 @@ async function fetchContents() {
   return data;
 }
 
-/*async function fetchRecipes() {
-
-    const currentPage =
-        Number(new URLSearchParams(window.location.search).get("page")) || 1;
-
-    const res = await fetch(
-        `${window.API_BASE_URL}/recipes?page=${currentPage}&limit=12`
-    );
-
-    if (!res.ok)
-        throw new Error(`Failed to load recipes: ${res.status}`);
-
-    return await res.json();
-}*/
-
-async function fetchRecipes(page = 1) {
-
-    const res = await fetch(
-        `${window.API_BASE_URL}/recipes?page=${page}&limit=12`
-    );
-
-    return await res.json();
-
+async function fetchRecipes(page = 1, limit = 12) {
+  const res = await fetch(`${window.API_BASE_URL}/recipes?page=${page}&limit=${limit}`);
+  if (!res.ok) throw new Error(`Failed to load recipes: ${res.status}`);
+  return await res.json();
 }
 
 async function fetchCategories() {
+  const res = await fetch(`${window.API_BASE_URL}/recipes/categories`);
+  if (!res.ok) throw new Error(`Failed to load categories: ${res.status}`);
+  return await res.json();
+}
 
-    const res = await fetch(
-        `${window.API_BASE_URL}/recipes/categories`
-    );
+async function fetchAllPublishedRecipes({ maxPages = 5, limit = 24 } = {}) {
+  // Respect pagination; fetch only what we need (bounded).
+  const first = await fetchRecipes(1, limit);
+  const recipes = Array.isArray(first?.recipes) ? first.recipes.slice() : [];
+  const totalPages = Math.min(Number(first?.pagination?.totalPages || 1), maxPages);
+  if (totalPages <= 1) return recipes;
 
-    return await res.json();
+  const pages = [];
+  for (let p = 2; p <= totalPages; p += 1) pages.push(p);
+  const rest = await Promise.all(pages.map((p) => fetchRecipes(p, limit).catch(() => ({ recipes: [] }))));
+  for (const r of rest) {
+    if (Array.isArray(r?.recipes)) recipes.push(...r.recipes);
+  }
+  // de-dupe by id/slug/name (display-safe: avoid showing duplicate records)
+  const seen = new Set();
+  const sorted = recipes.slice().sort((a, b) => (b?.slug ? 1 : 0) - (a?.slug ? 1 : 0));
+  return sorted.filter((r) => {
+    const idKey = String(r?.id || r?._id || '').toLowerCase().trim();
+    const slugKey = String(r?.slug || '').toLowerCase().trim();
+    const nameKey = String(r?.name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+    const keys = [idKey, slugKey, nameKey].filter(Boolean);
+    if (!keys.length) return false;
+    if (keys.some((k) => seen.has(k))) return false;
+    keys.forEach((k) => seen.add(k));
+    return true;
+  });
+}
 
+function shuffle(items) {
+  const arr = items.slice();
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function pickDiscoveryRecipes(recipes, count = 6) {
+  const eligible = (Array.isArray(recipes) ? recipes : []).filter((r) => {
+    const img = String(r?.image || '').trim();
+    return img && isPublicRecipeCandidate(r);
+  });
+  return shuffle(eligible).slice(0, count);
+}
+
+function isPublicRecipeCandidate(recipe) {
+  // Defensive: public API should already exclude drafts/archived, but never expose them.
+  const status = String(recipe?.status || '').toLowerCase();
+  return !status || status === 'published';
+}
+
+function renderDiscoveryShowcase(recipes) {
+  const container = document.getElementById('explore-discovery-carousel');
+  if (!container) return;
+  if (container.__fwCarousel && typeof container.__fwCarousel.destroy === 'function') {
+    container.__fwCarousel.destroy();
+    container.__fwCarousel = null;
+  }
+
+  const picks = pickDiscoveryRecipes(recipes, 6);
+  if (!picks.length) {
+    container.innerHTML = `
+      <div class="border-t border-ink/15 py-8 dark:border-shell/15">
+        <p class="font-display text-2xl text-ink dark:text-shell">Nothing to discover just yet.</p>
+        <p class="mt-2 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">Published recipes with photos will appear here as the archive grows.</p>
+      </div>`;
+    return;
+  }
+
+  if (window.FoodwaysCarousel && typeof window.FoodwaysCarousel.mount === 'function') {
+    container.__fwCarousel = window.FoodwaysCarousel.mount(container, {
+      recipes: picks,
+      mode: 'compact',
+      autoplayMs: 0,
+      label: 'A little something to discover'
+    });
+  } else {
+    // Fallback (no JS carousel): simple editorial list
+    container.innerHTML = `<div class="grid gap-x-10 sm:grid-cols-2">${picks.map((r) => {
+      const name = r?.name || 'Recipe';
+      const href = `/recipes/${encodeURIComponent(r?.slug || slugify(name))}`;
+      const cat = categoryDisplayName(r?.category || '');
+      const src = safeImageSrc(r?.image);
+      return `<a href="${href}" class="fw-recipe-row group">
+        <div>
+          <p class="fw-kicker">${escapeHtml(cat)}</p>
+          <h3 class="mt-2 font-display text-2xl font-medium leading-tight tracking-[-0.01em] text-ink transition-colors group-hover:text-clay dark:text-shell dark:group-hover:text-saffron">${escapeHtml(name)}</h3>
+          ${r?.description ? `<p class="mt-2 line-clamp-2 text-sm leading-7 text-ink/60 dark:text-shell/60">${escapeHtml(r.description)}</p>` : ''}
+          <span class="mt-4 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-clay dark:text-saffron">Read recipe <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+        </div>
+        <div class="fw-recipe-image"><img src="${escapeHtml(src)}" alt="" loading="lazy" data-fallback="true"></div>
+      </a>`;
+    }).join('')}</div>`;
+  }
 }
 
 async function loadExplore() {
   const featuredContainer = document.getElementById('featured-categories');
   const allCategoriesContainer = document.getElementById('all-categories-grid');
   const contentContainer = document.getElementById('content');
-
-  // Latest recipes is currently rendered by project.js via #recipe-container.
-  // This file focuses on category discovery. We still implement latest rendering
-  // if #recipe-container is present and project.js is not.
   const latestContainer = document.getElementById('recipe-container');
+  const discoveryContainer = document.getElementById('explore-discovery-carousel');
 
-  // Start with skeletons
   if (featuredContainer) featuredContainer.innerHTML = '<div class="min-h-30"></div>';
   if (allCategoriesContainer) allCategoriesContainer.innerHTML = '<div class="min-h-30"></div>';
 
   try {
-    const currentPage =
-        Number(
-            new URLSearchParams(
-                location.search
-            ).get("page")
-        ) || 1;
-    
-    const [
-    
-        contentsData,
-    
-        recipeData,
-    
-        categories
-    
-    ] = await Promise.all([
-    
-        fetchContents(),
-    
-        fetchRecipes(currentPage),
-    
-        fetchCategories()
-    
+    const currentPage = Number(new URLSearchParams(location.search).get('page')) || 1;
+
+    const [contentsData, recipeData, categories] = await Promise.all([
+      fetchContents(),
+      fetchRecipes(currentPage, 12),
+      fetchCategories()
     ]);
 
-    const recipes = recipeData.recipes;
-    const pagination = recipeData.pagination;
-
+    const recipes = Array.isArray(recipeData?.recipes) ? recipeData.recipes : [];
     const exploreContents = contentsData?.explore || {};
     renderHero(exploreContents, contentContainer);
 
-    const grouped = groupRecipesByCategory(recipes);
+    const mergedCategories = mergeCanonicalCategories(categories);
+    renderFeaturedCategories(featuredContainer, mergedCategories);
+    renderCategoryGrid(allCategoriesContainer, mergedCategories);
 
-    renderFeaturedCategories(featuredContainer, categories);
-    renderCategoryGrid(allCategoriesContainer, categories);
+    // Latest editorial stories (independent from recipe discovery).
+    loadExploreStories();
 
-    // Latest recipes (newest 6)
+    // Latest recipes (newest 6 from current page payload)
     if (latestContainer) {
-      // If project.js is still loaded, it will overwrite #recipe-container.
-      // But if we removed project.js, we render here.
-      renderLatestRecipes(latestContainer, recipes);
+      if (recipes.length) renderLatestRecipes(latestContainer, recipes);
+      else showEmptyState(latestContainer, { message: 'No recipes have been published yet.' });
     }
 
-    //renderPagination(pagination);
-
-    // If there are no recipes, ensure empty message exists.
-    if (!Array.isArray(recipes) || recipes.length === 0) {
-      showEmptyState(featuredContainer, { message: 'No recipes have been published yet.' });
-      showEmptyState(allCategoriesContainer, { message: 'No recipes have been published yet.' });
-      if (latestContainer) showEmptyState(latestContainer, { message: 'No recipes have been published yet.' });
+    // Discovery showcase: fetch all published recipes (bounded, paginated) then pick random selection once.
+    if (discoveryContainer) {
+      try {
+        const allRecipes = await fetchAllPublishedRecipes({ maxPages: 5, limit: 24 });
+        const source = allRecipes.length ? allRecipes : recipes;
+        renderDiscoveryShowcase(source);
+        const refresh = document.getElementById('explore-discover-refresh');
+        if (refresh) {
+          refresh.addEventListener('click', (e) => {
+            e.preventDefault();
+            renderDiscoveryShowcase(source);
+            const heading = document.getElementById('explore-discover-title');
+            if (heading) heading.scrollIntoView({ block: 'nearest' });
+          });
+        }
+      } catch (discoveryErr) {
+        console.error('Explore discovery showcase failed:', discoveryErr);
+        discoveryContainer.innerHTML = `
+          <div class="border-t border-ink/15 py-8 dark:border-shell/15">
+            <p class="font-display text-2xl text-ink dark:text-shell">The discovery shelf is resting.</p>
+            <p class="mt-2 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">Recipes could not be loaded right now. Please refresh to try again.</p>
+          </div>`;
+      }
     }
   } catch (err) {
     console.error('Explore load error:', err);
-    const msg = 'No recipes have been published yet.';
-
-    showEmptyState(featuredContainer, { message: msg });
-    showEmptyState(allCategoriesContainer, { message: msg });
+    const msg = 'Recipes could not be loaded right now. Please try again in a moment.';
+    // Still show canonical categories so the page is useful.
+    const fallback = mergeCanonicalCategories([]);
+    if (featuredContainer) renderFeaturedCategories(featuredContainer, fallback);
+    if (allCategoriesContainer) renderCategoryGrid(allCategoriesContainer, fallback);
     if (latestContainer) showEmptyState(latestContainer, { message: msg });
+    const discoveryContainer2 = document.getElementById('explore-discovery-carousel');
+    if (discoveryContainer2) {
+      discoveryContainer2.innerHTML = `
+        <div class="border-t border-ink/15 py-8 dark:border-shell/15">
+          <p class="font-display text-2xl text-ink dark:text-shell">The archive is resting.</p>
+          <p class="mt-2 max-w-xl text-sm leading-7 text-ink/60 dark:text-shell/60">${escapeHtml(msg)}</p>
+        </div>`;
+    }
+  }
+}
 
-    // Keep hero if possible.
+async function loadExploreStories() {
+  const container = document.getElementById('explore-stories');
+  if (!container || !window.cmsApi) {
+    if (container) container.innerHTML = '<p class="text-sm leading-7 text-ink/55 dark:text-shell/55">Stories are unavailable right now.</p>';
+    return;
+  }
+
+  const fallbackImage = '/images/foodways-fallback.svg';
+  const formatDate = (iso) => { if (!iso) return ''; const d = new Date(iso); if (Number.isNaN(d.getTime())) return ''; return d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}); };
+  const formatLabel = (format) => ({feature:'Feature',essay:'Essay',profile:'Profile',guide:'Guide',recipe_story:'Recipe story',news_note:'News note',opinion:'Opinion',column:'Column',food_history:'Food history',cultural_feature:'Cultural feature',ingredient_guide:'Ingredient guide',interview:'Interview',explainer:'Explainer',photo_essay:'Photo essay',news:'News'}[format] || (format ? String(format).replace(/_/g,' ') : ''));
+  const safeUrl = (value, { allowRelative = true } = {}) => {
+    const raw = String(value ?? '').trim();
+    if (!raw) return '';
+    if (allowRelative && raw.startsWith('/') && !raw.startsWith('//')) return raw;
+    try { const url = new URL(raw, window.location.origin); if (url.protocol === 'http:' || url.protocol === 'https:') return url.href; } catch (_e) {}
+    return '';
+  };
+
+  try {
+    const result = await window.cmsApi.listArticles({ limit: 4 });
+    const items = Array.isArray(result?.data) ? result.data : [];
+    if (!items.length) {
+      container.innerHTML = `
+        <div class="border-t border-ink/15 py-6 dark:border-shell/15">
+          <p class="font-display text-2xl text-ink dark:text-shell">No stories published yet.</p>
+          <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Editorial stories will appear here as they are published.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="grid gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-4">
+        ${items.map((article) => {
+          const href = `/articles/${encodeURIComponent(String(article?.slug || ''))}`;
+          const title = article?.title || 'Untitled article';
+          const dek = article?.dek || article?.excerpt || '';
+          const image = safeUrl(article?.hero_image?.url, { allowRelative: true }) || fallbackImage;
+          const alt = article?.hero_image?.alt || title;
+          const meta = [formatLabel(article?.format), formatDate(article?.published_at)].filter(Boolean);
+          const author = Array.isArray(article?.authors) && article.authors.length ? article.authors.map((a)=>a?.name).filter(Boolean).join(', ') : '';
+          return `
+            <article class="group border-t border-ink/15 pt-5 dark:border-shell/15">
+              <a href="${href}" class="block overflow-hidden bg-shell dark:bg-white/5" style="aspect-ratio:4/3;">
+                <img src="${escapeHtml(image)}" alt="${escapeHtml(alt)}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" loading="lazy" data-fallback-image="true">
+              </a>
+              <div class="mt-4">
+                <p class="fw-kicker">Story</p>
+                ${meta.length ? `<p class="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/50 dark:text-shell/50">${escapeHtml(meta.join(' · '))}</p>` : ''}
+                <h3 class="mt-3 font-display text-2xl font-medium leading-tight tracking-[-0.01em] text-ink dark:text-shell">
+                  <a href="${href}" class="transition-colors hover:text-clay dark:hover:text-saffron">${escapeHtml(title)}</a>
+                </h3>
+                ${dek ? `<p class="mt-3 text-sm leading-7 text-ink/65 dark:text-shell/65 line-clamp-2">${escapeHtml(dek)}</p>` : ''}
+                ${author ? `<p class="mt-4 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/55 dark:text-shell/55">By ${escapeHtml(author)}</p>` : ''}
+              </div>
+            </article>`;
+        }).join('')}
+      </div>`;
+
+    container.querySelectorAll('img[data-fallback-image="true"]').forEach((img) => {
+      const applyFallback = () => { if (img.dataset.fallbackApplied === 'true') { img.style.visibility = 'hidden'; return; } img.dataset.fallbackApplied = 'true'; img.src = fallbackImage; };
+      img.addEventListener('error', applyFallback);
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) applyFallback();
+    });
+  } catch (err) {
+    console.error('Explore stories load failed:', err);
+    container.innerHTML = `
+      <div class="border-t border-ink/15 py-6 dark:border-shell/15">
+        <p class="font-display text-2xl text-ink dark:text-shell">Stories could not be loaded.</p>
+        <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Editorial stories are unavailable right now. Recipes are still available below.</p>
+      </div>`;
   }
 }
 

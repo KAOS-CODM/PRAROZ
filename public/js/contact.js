@@ -1,41 +1,35 @@
 document.addEventListener("DOMContentLoaded", () => {
-
     const form = document.getElementById("contact-form");
+    if (!form) return;
 
     const button = document.getElementById("sendBtn");
-
     const status = document.getElementById("form-status");
 
-    const fields = [
-        "name",
-        "email",
-        "subject",
-        "message"
-    ].map(id => document.getElementById(id));
+    const fields = ["name", "email", "subject", "message"]
+        .map((id) => document.getElementById(id));
 
     function validate() {
-
-        button.disabled = !fields.every(field =>
-            field.value.trim()
-        );
-
+        button.disabled = !fields.every((field) => field && field.value.trim());
     }
 
-    fields.forEach(field =>
-        field.addEventListener("input", validate)
-    );
-
+    fields.forEach((field) => field?.addEventListener("input", validate));
     validate();
 
-    form.addEventListener("submit", async e => {
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
 
-        e.preventDefault();
+        if (button.disabled) return;
 
         button.disabled = true;
 
-        button.textContent = "Sending...";
+        const originalButton = button.innerHTML;
+        button.innerHTML = `
+            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+            Sending...
+        `;
 
         status.textContent = "";
+        status.className = "text-sm";
 
         const payload = {
             name: fields[0].value.trim(),
@@ -45,42 +39,30 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         try {
-
-            const res = await fetch("/api/contact", {
-
+            const response = await fetch("/api/contact", {
                 method: "POST",
-
                 headers: {
                     "Content-Type": "application/json"
                 },
-
                 body: JSON.stringify(payload)
-
             });
 
-            const data = await res.json();
+            const data = await response.json().catch(() => ({}));
 
-            status.textContent = data.message;
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to send message.");
+            }
 
-            status.className =
-                "mt-6 text-center text-green-600";
+            status.textContent = data.message || "Message sent.";
+            status.className = "text-sm text-olive dark:text-green-300";
 
             form.reset();
-
+        } catch (error) {
+            status.textContent = error.message || "Something went wrong. Please try again.";
+            status.className = "text-sm text-clay dark:text-red-300";
+        } finally {
+            button.innerHTML = originalButton;
             validate();
-
-        } catch {
-
-            status.textContent =
-                "Something went wrong. Please try again.";
-
-            status.className =
-                "mt-6 text-center text-red-500";
-
         }
-
-        button.textContent = "Send Message";
-
     });
-
 });
