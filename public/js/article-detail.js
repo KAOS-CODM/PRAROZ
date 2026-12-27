@@ -286,7 +286,13 @@ document.addEventListener('DOMContentLoaded', () => {
         <header class="border-b border-ink/15 dark:border-shell/15">
           <div class="fw-container py-10 sm:py-14">
             <div class="mx-auto max-w-4xl">
-              <a href="/articles" class="fw-link">Back to journal</a>
+              <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+                <a href="/" class="transition-colors hover:text-clay dark:hover:text-saffron">Home</a>
+                <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+                <a href="/articles" class="transition-colors hover:text-clay dark:hover:text-saffron">Journal</a>
+                <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+                <span class="max-w-[18rem] truncate text-ink/70 dark:text-shell/70 sm:max-w-[28rem]" aria-current="page">${escapeHtml(title)}</span>
+              </nav>
               ${meta.length ? `<p class="mt-6 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/55 dark:text-shell/55">${escapeHtml(meta.join(' · '))}</p>` : ''}
               <h1 class="mt-4 font-display text-[clamp(2.4rem,5.5vw,4.8rem)] font-medium leading-[0.96] tracking-[-0.04em] text-ink dark:text-shell">${escapeHtml(title)}</h1>
               ${dek ? `<p class="mt-5 max-w-3xl text-lg leading-8 text-ink/72 dark:text-shell/72 sm:text-xl">${escapeHtml(dek)}</p>` : ''}

@@ -182,7 +182,7 @@ function createCategoryCard(category) {
   `).join('');
 
   const pluralText = `${count} ${pluralize(count, 'Recipe', 'Recipes')}`;
-  const href = `/${encodeURIComponent(slug || name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, ''))}`;
+  const href = `/category/${encodeURIComponent(slug || name.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, ''))}`;
 
   return `
     <a href="${href}" class="group block border-t border-ink/15 py-6 dark:border-shell/15">

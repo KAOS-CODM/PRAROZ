@@ -294,12 +294,22 @@ document.addEventListener("DOMContentLoaded", () => {
             <article class="fw-recipe-detail">
                 <header class="border-b border-ink/15 dark:border-shell/15">
                     <div class="fw-container pt-8 sm:pt-12">
-                        <nav class="fw-meta" aria-label="Breadcrumb">
-                            <a href="/" class="transition-colors hover:text-clay dark:hover:text-saffron">FOODWAYS</a>
-                            <span aria-hidden="true"> / </span>
-                            <a href="/explore" class="transition-colors hover:text-clay dark:hover:text-saffron">Recipes</a>
-                            <span aria-hidden="true"> / </span>
-                            <span>${escapeHtml(categoryName)}</span>
+                        <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+                            <a href="/" class="transition-colors hover:text-clay dark:hover:text-saffron">Home</a>
+                            <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+                            <a href="/explore" class="transition-colors hover:text-clay dark:hover:text-saffron">Explore</a>
+                            <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+                            ${(() => {
+                              const rawCat = String(recipe.category || state.category || "").trim();
+                              const catSlug = rawCat.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+                              const catLabel = (catSlug || rawCat)
+                                .split("-")
+                                .filter(Boolean)
+                                .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                                .join(" ") || categoryName;
+                              return catSlug ? `<a href="/category/${encodeURIComponent(catSlug)}" class="transition-colors hover:text-clay dark:hover:text-saffron">${escapeHtml(catLabel)}</a><span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>` : "";
+                            })()}
+                            <span class="max-w-[18rem] truncate text-ink/70 dark:text-shell/70 sm:max-w-[28rem]" aria-current="page">${escapeHtml(name)}</span>
                         </nav>
 
                         <div class="mt-8 grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-end">

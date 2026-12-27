@@ -2,6 +2,7 @@ const express = require("express");
 const Article = require("../models/Article");
 const { SLUG_PATTERN } = require("../models/editorialFields");
 const queries = require("../services/editorial/contentQueries");
+const siteSettingsService = require("../services/siteSettingsService");
 
 const router = express.Router();
 
@@ -161,6 +162,16 @@ router.get("/tags", asyncRoute(async (req, res) => {
 
     const result = await queries.listTags(pagination);
     return listResponse(res, result);
+}));
+
+/* =========================
+   PUBLIC SITE SETTINGS
+========================= */
+
+router.get("/public/site-settings", asyncRoute(async (_req, res) => {
+    const settings = await siteSettingsService.getPublicSettings();
+    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=60");
+    return res.json({ data: settings });
 }));
 
 router.use((error, _req, res, _next) => {

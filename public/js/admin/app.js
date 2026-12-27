@@ -1,7 +1,11 @@
 (function () {
   document.addEventListener("DOMContentLoaded", async () => {
     if (document.getElementById("admin-shell")) {
-      await window.adminShell?.init?.();
+      if (!window.adminShell || typeof window.adminShell.init !== "function") {
+        console.error("[admin-shell] #admin-shell mount found but window.adminShell.init is unavailable. Ensure /js/admin/shell.js is loaded before /js/admin/app.js.");
+        return;
+      }
+      await window.adminShell.init();
       return;
     }
 

@@ -27,6 +27,8 @@ const { publishDueArticles } = require("../services/editorial/scheduler");
 const { buildPublicFilter } = require("../services/editorial/publishing");
 const { cloudinary, cloudinaryHttpsAgent } = require("../services/cloudinaryTransport");
 const deletionService = require("../services/editorial/deletionService");
+const siteSettingsService = require("../services/siteSettingsService");
+const staticPageService = require("../services/editorial/staticPageService");
 
 const router = express.Router();
 
@@ -1070,6 +1072,80 @@ router.get("/recipes", requirePermission("content:read:any"), asyncRoute(async (
     let recipes = result.recipes || [];
     if (status) recipes = recipes.filter(r => String(r.status || "published").toLowerCase() === status);
     res.json({ data: { ...result, recipes } });
+}));
+
+/* =========================
+   STATIC PAGES (Phase 8.5)
+========================= */
+
+router.get("/static-pages", requirePermission("content:read:any"), asyncRoute(async (req, res) => {
+    const pagination = parsePagination(req);
+    if (pagination.error) return badRequest(res, pagination.error);
+    const status = req.query.status ? String(req.query.status) : undefined;
+    const q = req.query.q ? String(req.query.q) : undefined;
+    const result = await staticPageService.listPages({ ...pagination, status, q }, req.admin);
+    return listResponse(res, result);
+}));
+
+router.post("/static-pages", requirePermission("content:edit:any"), asyncRoute(async (req, res) => {
+    const page = await staticPageService.createDraft(req.body || {}, req.admin);
+    return res.status(201).json({ data: page });
+}));
+
+router.get("/static-pages/:id", requirePermission("content:read:any"), asyncRoute(async (req, res) => {
+    if (!requireObjectId(req, res, "static page")) return;
+    const page = await staticPageService.getAdminPageById(req.params.id, req.admin);
+    return res.json({ data: page });
+}));
+
+router.put("/static-pages/:id", requirePermission("content:edit:any"), asyncRoute(async (req, res) => {
+    if (!requireObjectId(req, res, "static page")) return;
+    const page = await staticPageService.updateDraft(req.params.id, req.body || {}, req.admin, {
+        expectedRevision: req.body?.expected_revision,
+    });
+    return res.json({ data: page });
+}));
+
+router.post("/static-pages/:id/publish", requirePermission("content:publish"), asyncRoute(async (req, res) => {
+    if (!requireObjectId(req, res, "static page")) return;
+    const page = await staticPageService.publishPage(req.params.id, req.admin, {
+        expectedRevision: req.body?.expected_revision,
+    });
+    return res.json({ data: page });
+}));
+
+router.post("/static-pages/:id/unpublish", requirePermission("content:publish"), asyncRoute(async (req, res) => {
+    if (!requireObjectId(req, res, "static page")) return;
+    const page = await staticPageService.unpublishPage(req.params.id, req.admin, {
+        expectedRevision: req.body?.expected_revision,
+    });
+    return res.json({ data: page });
+}));
+
+router.get("/static-pages/:id/revisions", requirePermission("content:read:any"), asyncRoute(async (req, res) => {
+    if (!requireObjectId(req, res, "static page")) return;
+    const pagination = parsePagination(req);
+    if (pagination.error) return badRequest(res, pagination.error);
+    const result = await staticPageService.listRevisions(req.params.id, req.admin, pagination);
+    return listResponse(res, result);
+}));
+
+/* =========================
+   SITE SETTINGS (Phase 8.2)
+========================= */
+
+router.get("/settings", requirePermission("settings:manage"), asyncRoute(async (_req, res) => {
+    const settings = await siteSettingsService.getSettings();
+    res.json({ data: settings });
+}));
+
+router.put("/settings", requirePermission("settings:manage"), asyncRoute(async (req, res) => {
+    const payload = req.body && typeof req.body === "object" ? req.body : {};
+    const settings = await siteSettingsService.saveSettings(payload, {
+        actor: req.admin,
+        partial: true,
+    });
+    res.json({ data: settings });
 }));
 
 router.get("/recipe-submissions", requirePermission("content:review"), asyncRoute(async (_req, res) => {

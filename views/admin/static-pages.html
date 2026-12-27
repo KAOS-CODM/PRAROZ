@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FOODWAYS | Pages</title>
+    <meta name="description" content="Manage static pages" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+  </head>
+  <body data-active-page="static-pages" class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+    <div id="admin-shell"></div>
+    <main id="admin-main" class="fw-container py-10">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="fw-kicker">Pages</p>
+          <h1 class="mt-3 font-display text-5xl font-medium tracking-[-0.03em]">Static pages</h1>
+          <p class="mt-3 max-w-2xl text-sm leading-7 text-ink/60 dark:text-shell/60">Manage informational and policy pages as structured content.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="/admin/static-page-editor" class="fw-button sm:w-auto">New page</a>
+        </div>
+      </div>
+
+
+      <section class="mt-10 border-t border-ink/15 pt-6 dark:border-shell/15">
+        <div class="grid gap-4 md:grid-cols-[1fr_220px_auto] md:items-end">
+          <label class="block">
+            <span class="fw-meta">Search</span>
+            <input id="sp-search" type="search" class="fw-input mt-2" placeholder="Search title or slug..." />
+          </label>
+          <label class="block">
+            <span class="fw-meta">Status</span>
+            <select id="sp-status" class="fw-input mt-2">
+              <option value="">All statuses</option>
+              <option value="draft">Draft</option>
+              <option value="published">Published</option>
+            </select>
+          </label>
+          <button id="sp-refresh" type="button" class="fw-button-ghost md:mb-[2px]">Refresh</button>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between gap-4">
+          <p id="sp-total" class="font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">Loading…</p>
+          <div id="sp-feedback" class="text-sm text-ink/60 dark:text-shell/60" aria-live="polite"></div>
+        </div>
+
+        <div class="mt-4 overflow-x-auto border border-ink/15 dark:border-shell/15">
+          <table class="min-w-full text-left">
+            <thead class="border-b border-ink/15 dark:border-shell/15">
+              <tr class="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/50 dark:text-shell/50">
+                <th class="px-4 py-3">Title</th>
+                <th class="px-4 py-3">Slug</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Updated</th>
+                <th class="px-4 py-3">Published</th>
+                <th class="px-4 py-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sp-table-body" class="divide-y divide-ink/10 dark:divide-shell/10">
+              <tr><td colspan="6" class="px-4 py-8 text-sm text-ink/55 dark:text-shell/55">Loading pages…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-6 flex items-center justify-between gap-4">
+          <button id="sp-prev" type="button" class="fw-button-ghost" disabled>Previous</button>
+          <p id="sp-page-info" class="font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">Page 1</p>
+          <button id="sp-next" type="button" class="fw-button-ghost" disabled>Next</button>
+        </div>
+      </section>
+    </main>
+    <div id="toast-container" class="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(92vw,24rem)] flex-col gap-3"></div>
+    <div id="modal-root"></div>
+    <script src="/js/config.js"></script>
+    <script src="/js/admin/api.js"></script>
+    <script src="/js/admin/ui.js"></script>
+    <script src="/js/admin/auth.js"></script>
+    <script src="/js/admin/shell.js"></script>
+    <script src="/js/admin/app.js"></script>
+    <script src="/js/admin/static-pages.js"></script>
+  </body>
+</html>

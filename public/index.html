@@ -29,21 +29,21 @@
             <div class="fw-container py-10 sm:py-16 lg:py-20">
                 <div class="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:items-end">
                     <div>
-                        <p class="fw-kicker">An Independent Food Journal</p>
+                        <p id="home-hero-kicker" class="fw-kicker">An Independent Food Journal</p>
 
-                        <h1 class="mt-5 max-w-4xl font-display text-[clamp(3.5rem,8vw,7rem)] font-medium leading-[0.92] tracking-[-0.045em] text-ink dark:text-shell">
+                        <h1 id="home-hero-title" class="mt-5 max-w-4xl font-display text-[clamp(3.5rem,8vw,7rem)] font-medium leading-[0.92] tracking-[-0.045em] text-ink dark:text-shell">
                             Stories behind what we eat.
                         </h1>
 
-                        <p class="mt-7 max-w-2xl text-lg leading-8 text-ink/70 dark:text-shell/70">
+                        <p id="home-hero-description" class="mt-7 max-w-2xl text-lg leading-8 text-ink/70 dark:text-shell/70">
                             FOODWAYS is a global food publication following dishes, ingredients and the people who carry them - with Nigeria at the centre of its attention.
                         </p>
 
                         <div class="mt-8 flex flex-wrap gap-4">
-                            <a href="#journal" class="fw-button">
+                            <a id="home-primary-cta" href="#journal" class="fw-button">
                                 Enter the journal
                             </a>
-                            <a href="/explore" class="fw-button-ghost">
+                            <a id="home-secondary-cta" href="/explore" class="fw-button-ghost">
                                 Browse recipes
                             </a>
                         </div>
@@ -189,11 +189,11 @@
         <section id="newsletter" class="border-b border-ink/15 bg-shell/40 dark:border-shell/15 dark:bg-white/5">
             <div class="fw-container grid gap-8 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:py-16">
                 <div>
-                    <p class="fw-kicker">The Dispatch</p>
-                    <h2 class="mt-4 max-w-md font-display text-4xl font-medium leading-tight tracking-[-0.02em] text-ink sm:text-5xl dark:text-shell">
+                    <p id="home-newsletter-kicker" class="fw-kicker">The Dispatch</p>
+                    <h2 id="home-newsletter-title" class="mt-4 max-w-md font-display text-4xl font-medium leading-tight tracking-[-0.02em] text-ink sm:text-5xl dark:text-shell">
                         A letter from the journal.
                     </h2>
-                    <p class="mt-4 max-w-md text-base leading-8 text-ink/65 dark:text-shell/65">
+                    <p id="home-newsletter-description" class="mt-4 max-w-md text-base leading-8 text-ink/65 dark:text-shell/65">
                         Occasional notes on food, place and the people who keep both alive.
                     </p>
                 </div>
@@ -245,6 +245,7 @@
     <div id="dynamic-footer"></div>
 
     <script src="/js/config.js" defer></script>
+    <script src="/js/homepage-settings.js" defer></script>
     <script src="/js/cms-api.js" defer></script>
     <script src="/js/navbar.js" defer></script>
     <script src="/js/sidebar.js" defer></script>

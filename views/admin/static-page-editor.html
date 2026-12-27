@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FOODWAYS | Page editor</title>
+    <meta name="description" content="Edit static page" />
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
+  </head>
+  <body data-active-page="static-pages" class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
+    <div id="admin-shell"></div>
+    <main id="admin-main" class="fw-container py-10">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ink/45 dark:text-shell/45">
+            <a href="/admin/static-pages" class="transition-colors hover:text-clay dark:hover:text-saffron">Pages</a>
+            <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+            <span class="text-ink/70 dark:text-shell/70" aria-current="page">Editor</span>
+          </nav>
+          <h1 id="editor-heading" class="mt-3 font-display text-5xl font-medium tracking-[-0.03em]">New page</h1>
+          <p id="editor-meta" class="mt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">Draft · not saved</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-preview" type="button" class="fw-button-ghost">Preview</button>
+          <button id="btn-save" type="button" class="fw-button">Save draft</button>
+          <button id="btn-publish" type="button" class="fw-button-ghost hidden">Publish</button>
+          <button id="btn-unpublish" type="button" class="fw-button-ghost hidden">Unpublish</button>
+        </div>
+      </div>
+
+      <div id="editor-feedback" class="mt-6 hidden border px-4 py-3 text-sm" role="status" aria-live="polite"></div>
+
+      <form id="settings-form" class="mt-10 space-y-8" novalidate>
+        <!-- Page details -->
+        <section class="border-t border-ink/15 pt-6 dark:border-shell/15">
+          <div class="mt-4 grid gap-5">
+            <label class="block"><span class="fw-meta">Title</span><input id="page-title" type="text" maxlength="200" class="fw-input mt-2" /></label>
+            <label class="block"><span class="fw-meta">Slug</span><input id="page-slug" type="text" maxlength="200" class="fw-input mt-2" placeholder="about-foodways" /><p class="mt-2 text-xs text-ink/50 dark:text-shell/50">Lowercase letters, numbers and hyphens.</p></label>
+            <label class="block"><span class="fw-meta">Excerpt / introduction</span><textarea id="page-excerpt" rows="3" maxlength="500" class="fw-input mt-2"></textarea></label>
+          </div>
+        </section>
+
+        <!-- Content blocks -->
+        <section class="border-t border-ink/15 pt-6 dark:border-shell/15">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="fw-kicker">Content blocks</p>
+              <h2 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em]">Structured content</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="block"><span class="sr-only">Block type</span>
+                <select id="new-block-type" class="fw-input">
+                  <option value="paragraph">Paragraph</option>
+                  <option value="heading">Heading</option>
+                  <option value="image">Image</option>
+                  <option value="quote">Quote</option>
+                  <option value="list">List</option>
+                  <option value="callout">Callout</option>
+                  <option value="link">Link</option>
+                </select>
+              </label>
+              <button id="btn-add-block" type="button" class="fw-button-ghost">Add block</button>
+            </div>
+          </div>
+          <div id="blocks-container" class="mt-6 space-y-4"></div>
+          <p id="blocks-empty" class="mt-6 text-sm text-ink/55 dark:text-shell/55">No content blocks yet. Add a block to begin.</p>
+        </section>
+      </form>
+
+      <aside class="space-y-8">
+        <section class="border-t border-ink/15 pt-6 dark:border-shell/15">
+          <p class="fw-kicker">Featured image</p>
+          <label class="mt-4 block"><span class="fw-meta">Featured media ID</span><input id="page-featured-media-id" type="text" class="fw-input mt-2" placeholder="Media ObjectId (optional)" /></label>
+          <p class="mt-2 text-xs leading-5 text-ink/50 dark:text-shell/50">Use an existing media ID from the Media library. (Media picker integration can be expanded later.)</p>
+        </section>
+
+        <section class="border-t border-ink/15 pt-6 dark:border-shell/15">
+          <p class="fw-kicker">SEO</p>
+          <div class="mt-4 grid gap-4">
+            <label class="block"><span class="fw-meta">SEO title</span><input id="page-seo-title" type="text" maxlength="70" class="fw-input mt-2" /></label>
+            <label class="block"><span class="fw-meta">SEO description</span><textarea id="page-seo-description" rows="3" maxlength="180" class="fw-input mt-2"></textarea></label>
+            <label class="block"><span class="fw-meta">Social sharing image URL</span><input id="page-social-image-url" type="text" maxlength="500" class="fw-input mt-2" placeholder="/images/..." /></label>
+            <label class="block">
+              <span class="fw-meta">Canonical URL override (optional)</span>
+              <input id="page-canonical-url" type="text" maxlength="500" class="fw-input mt-2" placeholder="Leave blank to use the generated canonical URL" />
+              <p class="mt-2 text-xs text-ink/55 dark:text-shell/55">Generated canonical: <span id="page-canonical-generated" class="font-mono break-all"></span></p>
+              <p class="mt-1 text-[11px] text-ink/45 dark:text-shell/45">Only set an override for an intentional canonical destination. Relative paths are allowed and will resolve to the site origin.</p>
+            </label>
+          </div>
+        </section>
+
+        <section class="border-t border-ink/15 pt-6 dark:border-shell/15">
+          <div class="flex items-end justify-between gap-3">
+            <div>
+              <p class="fw-kicker">Revisions</p>
+              <h2 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em]">History</h2>
+            </div>
+            <button id="btn-refresh-revisions" type="button" class="fw-button-ghost">Refresh</button>
+          </div>
+          <div id="revisions-list" class="mt-4 space-y-3 text-sm text-ink/60 dark:text-shell/60">Save the page to see revisions.</div>
+        </section>
+      </aside>
+    </main>
+    <div id="toast-container" class="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(92vw,24rem)] flex-col gap-3"></div>
+    <div id="modal-root"></div>
+    <script src="/js/config.js"></script>
+    <script src="/js/admin/api.js"></script>
+    <script src="/js/admin/ui.js"></script>
+    <script src="/js/admin/auth.js"></script>
+    <script src="/js/admin/shell.js"></script>
+    <script src="/js/admin/app.js"></script>
+    <script src="/js/admin/static-page-editor.js"></script>
+  </body>
+</html>

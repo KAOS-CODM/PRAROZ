@@ -99,7 +99,13 @@ document.addEventListener('DOMContentLoaded', () => {
     root.innerHTML = `
       <section class="border-b border-ink/15 dark:border-shell/15">
         <div class="fw-container py-10 sm:py-14">
-          <a href="/articles" class="fw-link">Back to journal</a>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+            <a href="/" class="transition-colors hover:text-clay dark:hover:text-saffron">Home</a>
+            <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+            <a href="/collections" class="transition-colors hover:text-clay dark:hover:text-saffron">Collections</a>
+            <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+            <span class="max-w-[18rem] truncate text-ink/70 dark:text-shell/70 sm:max-w-[28rem]" aria-current="page">${escapeHtml(name)}</span>
+          </nav>
           <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_0.9fr] lg:items-end">
             <div>
               <p class="fw-kicker">Collection</p>

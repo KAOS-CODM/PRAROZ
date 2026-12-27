@@ -4,12 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FOODWAYS | Settings</title>
-    <meta name="description" content="Admin configuration settings"
-  />
+    <meta name="description" content="Manage FOODWAYS site settings" />
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css" />
   </head>
-
   <body data-active-page="settings" class="min-h-screen bg-paper text-ink antialiased dark:bg-night dark:text-shell">
     <div id="admin-shell"></div>
 
@@ -17,103 +15,342 @@
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p class="fw-kicker">Settings</p>
-          <h1 class="mt-3 font-display text-5xl font-medium tracking-[-0.03em]">Configuration</h1>
+          <h1 class="mt-3 font-display text-5xl font-medium tracking-[-0.03em]">Site Settings</h1>
+          <p class="mt-3 max-w-2xl text-sm leading-7 text-ink/60 dark:text-shell/60">
+            Manage global site identity, navigation, footer, homepage messaging, SEO defaults, and social profiles used across FOODWAYS.
+          </p>
         </div>
-
-        <div class="flex items-center gap-3">
-          <button id="refresh-settings" type="button" class="fw-button sm:w-auto">Refresh</button>
+        <div class="flex flex-wrap items-center gap-3">
+          <p id="settings-status" class="text-sm text-ink/60 dark:text-shell/60">Loading settings…</p>
+          <button id="discard-settings" type="button" class="fw-button-ghost" disabled>Discard</button>
+          <button id="save-settings" type="button" class="fw-button" disabled>Save changes</button>
         </div>
       </div>
 
-      <section class="mt-10 border-t border-ink/15 dark:border-shell/15" aria-label="Settings sections">
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Settings sections">
-          <!-- General Section -->
-          <div class="rounded-xl border border-shell/20 bg-paper dark:border-shell/20 dark:bg-night p-6">
-            <div class="flex flex-col gap-3">
-              <h3 class="font-semibold text-ink">General</h3>
-              <p class="text-[10px] text-ink/60 uppercase tracking-[0.1em]">Site configuration.</p>
-              <div class="mt-4 pt-4 border-t border-ink/15 dark:border-shell/15">
-                <div class="grid gap-3">
-                  <div>
-                    <label class="block text-[10px] text-ink/60 uppercase tracking-[0.1em] mb-1">Site name</label>
-                    <p class="text-sm text-ink/60">FOODWAYS Independent Food Journal</p>
-                  </div>
-                  <div>
-                    <label class="block text-[10px] text-ink/60 uppercase tracking-[0.1em] mb-1">Description</label>
-                    <p class="text-sm text-ink/60">Stories behind what we eat.</p>
-                  </div>
-                  <div>
-                    <label class="block text-[10px] text-ink/60 uppercase tracking-[0.1em] mb-1">Email</label>
-                    <p class="text-sm text-ink/60">editor@foodways.example</p>
-                  </div>
+      <div id="settings-feedback" class="mt-6 hidden border px-4 py-3 text-sm"></div>
+
+      <div class="mt-8">
+        <nav class="flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-6 border-b border-ink/15 dark:border-shell/15" aria-label="Settings sections">
+          <button type="button" data-settings-tab="general" class="border-b-2 border-clay px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-clay dark:border-saffron dark:text-saffron">General</button>
+          <button type="button" data-settings-tab="navigation" class="border-b-2 border-transparent px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/55 dark:text-shell/55">Navigation</button>
+          <button type="button" data-settings-tab="footer" class="border-b-2 border-transparent px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/55 dark:text-shell/55">Footer</button>
+          <button type="button" data-settings-tab="homepage" class="border-b-2 border-transparent px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/55 dark:text-shell/55">Homepage</button>
+          <button type="button" data-settings-tab="newsletter" class="border-b-2 border-transparent px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/55 dark:text-shell/55">Newsletter</button>
+          <button type="button" data-settings-tab="seo" class="border-b-2 border-transparent px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/55 dark:text-shell/55">SEO defaults</button>
+          <button type="button" data-settings-tab="social" class="border-b-2 border-transparent px-1 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink/55 dark:text-shell/55">Social</button>
+        </nav>
+
+        <form id="settings-form" class="mt-8 space-y-10" novalidate>
+          <section data-settings-panel="general" class="space-y-8">
+            <div>
+              <p class="fw-kicker">General</p>
+              <h2 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em]">Site identity</h2>
+              <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Core identity values used across the site.</p>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Brand identity</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Name &amp; positioning</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block">
+                  <span class="fw-meta">Site name</span>
+                  <input id="general-site-name" type="text" maxlength="120" class="fw-input mt-2" placeholder="FOODWAYS" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Descriptor</span>
+                  <input id="general-descriptor" type="text" maxlength="200" class="fw-input mt-2" placeholder="Culinary Journal" />
+                </label>
+                <label class="block lg:col-span-2">
+                  <span class="fw-meta">Tagline</span>
+                  <textarea id="general-tagline" rows="3" maxlength="300" class="fw-input mt-2"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Contact</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Public contact</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block">
+                  <span class="fw-meta">Contact email</span>
+                  <input id="general-contact-email" type="email" maxlength="200" class="fw-input mt-2" placeholder="hello@foodways.com" />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section data-settings-panel="navigation" class="hidden space-y-8">
+            <div>
+              <p class="fw-kicker">Navigation</p>
+              <h2 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em]">Public header navigation</h2>
+              <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Manage public navigation labels, destinations, order, and visibility. Existing site routes and behavior remain unchanged.</p>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Header call to action</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Primary navigation action</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block">
+                  <span class="fw-meta">CTA label</span>
+                  <input id="nav-cta-label" type="text" maxlength="40" class="fw-input mt-2" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">CTA destination (URL/path)</span>
+                  <input id="nav-cta-href" type="text" maxlength="500" class="fw-input mt-2" placeholder="/submit" />
+                </label>
+                <label class="inline-flex items-center gap-3 lg:col-span-2">
+                  <input id="nav-cta-visible" type="checkbox" class="h-4 w-4" />
+                  <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/65 dark:text-shell/65">Show header CTA</span>
+                </label>
+              </div>
+            </div>
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p class="fw-meta">Header links</p>
+                  <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Use clear labels and valid site paths or URLs. Order controls display sequence.</p>
+                </div>
+                <button id="nav-add-item" type="button" class="fw-button-ghost">Add link</button>
+              </div>
+              <div class="mt-5 border border-ink/15 dark:border-shell/15">
+                <div class="border-b border-ink/15 bg-ink/[0.03] px-4 py-3 dark:border-shell/15 dark:bg-shell/[0.03]">
+                  <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/55 dark:text-shell/55">Navigation links</p>
+                </div>
+                <div id="nav-items-body"></div>
+              </div>
+            </div>
+          </section>
+
+          <section data-settings-panel="footer" class="hidden space-y-8">
+            <div>
+              <p class="fw-kicker">Footer</p>
+              <h2 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em]">Public footer content</h2>
+              <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Manage footer identity, display options, sections, and links used in the public footer.</p>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Footer identity</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Description &amp; copyright</h3>
+              <div class="mt-5 grid gap-6 lg:grid-cols-2">
+                <label class="block lg:col-span-2">
+                  <span class="fw-meta">Footer description</span>
+                  <textarea id="footer-description" rows="3" maxlength="300" class="fw-input mt-2"></textarea>
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Copyright text</span>
+                  <input id="footer-copyright" type="text" maxlength="120" class="fw-input mt-2" placeholder="FOODWAYS. All rights reserved." />
+                </label>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Footer display</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Global display options</h3>
+              <div class="mt-5">
+                <label class="inline-flex items-center gap-3">
+                  <input id="footer-show-year" type="checkbox" class="h-4 w-4" />
+                  <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/65 dark:text-shell/65">Show current year before copyright text</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p class="fw-meta">Footer sections</p>
+                  <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Sections &amp; links</h3>
+                  <p class="mt-2 max-w-2xl text-sm leading-7 text-ink/60 dark:text-shell/60">Each footer section has its own editing area. Links are grouped under their section with label, destination, order, and visibility controls.</p>
+                </div>
+                <button id="footer-add-column" type="button" class="fw-button-ghost">Add section</button>
+              </div>
+              <div id="footer-columns" class="mt-6 space-y-5"></div>
+            </div>
+          </section>
+
+          <section data-settings-panel="homepage" class="hidden space-y-8">
+            <div>
+              <p class="fw-kicker">Homepage</p>
+              <h2 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em]">Homepage messaging</h2>
+              <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Edit homepage hero and newsletter messaging while preserving the existing layout and design.</p>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Hero</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Opening message</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block">
+                  <span class="fw-meta">Hero kicker</span>
+                  <input id="home-hero-kicker" type="text" maxlength="80" class="fw-input mt-2" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Hero title</span>
+                  <input id="home-hero-title" type="text" maxlength="140" class="fw-input mt-2" />
+                </label>
+                <label class="block lg:col-span-2">
+                  <span class="fw-meta">Hero description</span>
+                  <textarea id="home-hero-description" rows="4" maxlength="400" class="fw-input mt-2"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Calls to action</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Hero actions</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block">
+                  <span class="fw-meta">Primary CTA label</span>
+                  <input id="home-primary-cta-label" type="text" maxlength="40" class="fw-input mt-2" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Primary CTA destination</span>
+                  <input id="home-primary-cta-href" type="text" maxlength="500" class="fw-input mt-2" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Secondary CTA label</span>
+                  <input id="home-secondary-cta-label" type="text" maxlength="40" class="fw-input mt-2" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Secondary CTA destination</span>
+                  <input id="home-secondary-cta-href" type="text" maxlength="500" class="fw-input mt-2" />
+                </label>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Newsletter block</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Dispatch messaging</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block">
+                  <span class="fw-meta">Newsletter kicker</span>
+                  <input id="home-newsletter-kicker" type="text" maxlength="80" class="fw-input mt-2" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Newsletter title</span>
+                  <input id="home-newsletter-title" type="text" maxlength="140" class="fw-input mt-2" />
+                </label>
+                <label class="block lg:col-span-2">
+                  <span class="fw-meta">Newsletter description</span>
+                  <textarea id="home-newsletter-description" rows="3" maxlength="300" class="fw-input mt-2"></textarea>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section data-settings-panel="newsletter" class="hidden space-y-8">
+            <div>
+              <p class="fw-kicker">Newsletter</p>
+              <h2 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em]">Newsletter behavior</h2>
+              <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Control newsletter visibility and form messaging. Homepage block copy (kicker/title/description) is managed in the Homepage tab.</p>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Visibility</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Public newsletter section</h3>
+              <div class="mt-5">
+                <label class="inline-flex items-center gap-3">
+                  <input id="newsletter-enabled" type="checkbox" class="h-4 w-4" />
+                  <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-ink/65 dark:text-shell/65">Enable newsletter section on homepage</span>
+                </label>
+                <p class="mt-3 text-xs leading-5 text-ink/50 dark:text-shell/50">When disabled, the newsletter section is hidden. Existing subscription endpoint behavior is unchanged.</p>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Form messaging</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">CTA and response</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block">
+                  <span class="fw-meta">Subscribe button label</span>
+                  <input id="newsletter-cta-label" type="text" maxlength="40" class="fw-input mt-2" placeholder="Subscribe" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Success message</span>
+                  <input id="newsletter-success-message" type="text" maxlength="160" class="fw-input mt-2" placeholder="Successfully subscribed!" />
+                </label>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Fallback copy (compatibility)</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Newsletter default copy</h3>
+              <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Used as fallback when homepage newsletter copy is missing. Homepage tab copy takes precedence for the homepage block.</p>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block lg:col-span-2">
+                  <span class="fw-meta">Fallback headline</span>
+                  <input id="newsletter-headline" type="text" maxlength="140" class="fw-input mt-2" />
+                </label>
+                <label class="block lg:col-span-2">
+                  <span class="fw-meta">Fallback description</span>
+                  <textarea id="newsletter-description" rows="3" maxlength="300" class="fw-input mt-2"></textarea>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section data-settings-panel="seo" class="hidden space-y-8">
+            <div>
+              <p class="fw-kicker">SEO defaults</p>
+              <h2 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em]">Search &amp; sharing defaults</h2>
+              <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Used when page-specific SEO is absent.</p>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Metadata</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Default search metadata</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block">
+                  <span class="fw-meta">Default SEO title</span>
+                  <input id="seo-default-title" type="text" maxlength="160" class="fw-input mt-2" />
+                </label>
+                <label class="block">
+                  <span class="fw-meta">Title template</span>
+                  <input id="seo-title-template" type="text" maxlength="120" class="fw-input mt-2" placeholder="%s | FOODWAYS" />
+                  <p class="mt-2 text-xs leading-5 text-ink/50 dark:text-shell/50">Must include <code>%s</code> for the page title.</p>
+                </label>
+                <label class="block lg:col-span-2">
+                  <span class="fw-meta">Default meta description</span>
+                  <textarea id="seo-default-description" rows="4" maxlength="320" class="fw-input mt-2"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Social sharing</p>
+              <h3 class="mt-2 font-display text-2xl font-medium tracking-[-0.02em] text-ink dark:text-shell">Default Open Graph image</h3>
+              <div class="mt-5 grid gap-5 lg:grid-cols-2">
+                <label class="block lg:col-span-2">
+                  <span class="fw-meta">Default OG image path</span>
+                  <input id="seo-default-og-image" type="text" maxlength="500" class="fw-input mt-2" placeholder="/images/foodways-og-image.jpg" />
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section data-settings-panel="social" class="hidden space-y-6">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p class="fw-kicker">Social</p>
+                <h2 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em]">Social profiles</h2>
+                <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Public social links shown where the site uses global settings.</p>
+              </div>
+              <button id="social-add" type="button" class="fw-button-ghost">Add social link</button>
+            </div>
+
+            <div class="border-t border-ink/15 pt-6 dark:border-shell/15">
+              <p class="fw-meta">Profiles</p>
+              <p class="mt-2 text-sm leading-7 text-ink/60 dark:text-shell/60">Keep platform keys simple and labels human-readable.</p>
+              <div class="mt-5 border border-ink/15 dark:border-shell/15">
+                <div class="border-b border-ink/15 bg-ink/[0.03] px-4 py-3 dark:border-shell/15 dark:bg-shell/[0.03]">
+                  <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-ink/55 dark:text-shell/55">Social links</p>
+                </div>
+                <div id="social-links-body">
+                  <p id="social-empty-row" class="px-4 py-6 text-sm text-ink/55 dark:text-shell/55">No social links configured.</p>
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Theme Section -->
-          <div class="rounded-xl border border-shell/20 bg-paper dark:border-shell/20 dark:bg-night p-6">
-            <div class="flex flex-col gap-3">
-              <h3 class="font-semibold text-ink">Theme</h3>
-              <p class="text-[10px] text-ink/60 uppercase tracking-[0.1em]">Appearance configuration.</p>
-              <div class="mt-4 pt-4 border-t border-ink/15 dark:border-shell/15">
-                <div class="grid gap-3">
-                  <div>
-                    <label class="block text-[10px] text-ink/60 uppercase tracking-[0.1em] mb-1">Color theme</label>
-                    <div class="flex items-center gap-2">
-                      <button
-                        id="theme-light"
-                        type="button"
-                        class="flex-1 rounded-xl border border-shell/30 bg-paper dark:border-shell/30 dark:bg-night dark:text-shell py-2 text-[10px] uppercase font-medium text-ink transition-colors"
-                        aria-label="Light theme"
-                      >
-                        Light
-                      </button>
-                      <button
-                        id="theme-dark"
-                        type="button"
-                        class="flex-1 rounded-xl border border-shell/30 bg-paper dark:border-shell/30 dark:bg-night dark:text-shell bg-saffron dark:bg-saffron/80 py-2 text-[10px] uppercase font-medium text-shell transition-colors"
-                        aria-label="Dark theme"
-                        style="background: #D99A2B;"
-                      >
-                        Dark
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label class="block text-[10px] text-ink/60 uppercase tracking-[0.1em] mb-1">Auto-switch</label>
-                    <p class="text-sm text-ink/60">Follow system preference.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Cloudinary Section (read-only) -->
-          <div class="rounded-xl border border-shell/20 bg-paper dark:border-shell/20 dark:bg-night p-6">
-            <div class="flex flex-col gap-3">
-              <h3 class="font-semibold text-ink">Cloudinary</h3>
-              <p class="text-[10px] text-ink/60 uppercase tracking-[0.1em]">Media storage configuration.</p>
-              <div class="mt-4 pt-4 border-t border-ink/15 dark:border-shell/15">
-                <p class="text-[10px] text-ink/60 dark:text-shell/60">Cloudinary service is configured for media uploads.</p>
-                <p class="text-[10px] text-ink/60 dark:text-shell/60 mt-2">URL: <span class="font-mono text-[9px] uppercase text-clay dark:text-saffron truncate" style="max-width: 200px;">configured</span></p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Email Settings (read-only) -->
-          <div class="rounded-xl border border-shell/20 bg-paper dark:border-shell/20 dark:bg-night p-6">
-            <div class="flex flex-col gap-3">
-              <h3 class="font-semibold text-ink">Email Settings</h3>
-              <p class="text-[10px] text-ink/60 uppercase tracking-[0.1em]">Notification configuration.</p>
-              <div class="mt-4 pt-4 border-t border-ink/15 dark:border-shell/15">
-                <p class="text-[10px] text-ink/60 dark:text-shell/60">SMTP service is configured for newsletter delivery.</p>
-                <p class="text-[10px] text-ink/60 dark:text-shell/60 mt-2">Sender: <span class="font-mono text-[9px] uppercase text-clay dark:text-saffron truncate" style="max-width: 200px;">configured</span></p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        </form>
+      </div>
     </main>
 
     <div id="toast-container" class="pointer-events-none fixed right-4 top-4 z-50 flex w-[min(92vw,24rem)] flex-col gap-3"></div>
@@ -123,6 +360,7 @@
     <script src="/js/admin/api.js"></script>
     <script src="/js/admin/ui.js"></script>
     <script src="/js/admin/auth.js"></script>
+    <script src="/js/admin/shell.js"></script>
     <script src="/js/admin/app.js"></script>
     <script src="/js/admin/settings.js"></script>
   </body>

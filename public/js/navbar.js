@@ -1,9 +1,23 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     const container = document.getElementById("navbar-container");
-
     if (!container) return;
 
-    const navLinks = [
+    const defaults = (window.FoodwaysSiteSettings && window.FoodwaysSiteSettings.defaults) || {};
+    let settings = defaults;
+    try {
+        if (window.FoodwaysSiteSettings && typeof window.FoodwaysSiteSettings.get === "function") {
+            settings = await window.FoodwaysSiteSettings.get();
+        }
+    } catch (_e) {
+        settings = defaults;
+    }
+
+    const navLinks = (Array.isArray(settings?.navigation?.header_items) ? settings.navigation.header_items : defaults?.navigation?.header_items || [])
+        .filter((item) => item && item.visible !== false && item.label && item.href)
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
+        .map((item) => ({ label: String(item.label), href: String(item.href) }));
+
+    const fallbackLinks = [
         { label: "Home", href: "/" },
         { label: "Explore", href: "/explore" },
         { label: "Discover", href: "/discover" },
@@ -11,6 +25,16 @@ document.addEventListener("DOMContentLoaded", () => {
         { label: "About", href: "/about" },
         { label: "Contact", href: "/contact" }
     ];
+    const links = navLinks.length ? navLinks : fallbackLinks;
+
+    const brandName = String(settings?.general?.site_name || defaults?.general?.site_name || "FOODWAYS");
+    const descriptor = String(settings?.general?.descriptor || defaults?.general?.descriptor || "An Independent Food Journal");
+    const tagline = String(settings?.general?.tagline || defaults?.general?.tagline || "Stories behind what we eat.");
+    const cta = {
+        label: String(settings?.navigation?.cta_label || defaults?.navigation?.cta_label || "Submit a recipe"),
+        href: String(settings?.navigation?.cta_href || defaults?.navigation?.cta_href || "/submit"),
+        visible: settings?.navigation?.cta_visible !== false,
+    };
 
     const currentPath = window.location.pathname.replace(/\/+$/, "") || "/";
 
@@ -38,34 +62,41 @@ document.addEventListener("DOMContentLoaded", () => {
         return currentPath === path;
     };
 
-    const desktopLinks = navLinks
+    const escapeHtml = (value) => String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    const desktopLinks = links
         .map((link) => {
             const active = isActive(link.href);
             return `
                 <li>
                     <a
-                        href="${link.href}"
+                        href="${escapeHtml(link.href)}"
                         class="fw-nav-link ${active ? "text-clay dark:text-saffron" : ""}"
                         ${active ? 'aria-current="page"' : ""}
                     >
-                        ${link.label}
+                        ${escapeHtml(link.label)}
                     </a>
                 </li>
             `;
         })
         .join("");
 
-    const sidebarLinks = navLinks
+    const sidebarLinks = links
         .map((link) => {
             const active = isActive(link.href);
             return `
             <li>
                 <a
-                    href="${link.href}"
+                    href="${escapeHtml(link.href)}"
                     class="flex items-center justify-between border-b border-ink/15 py-4 font-display text-2xl transition-colors hover:text-clay dark:border-shell/15 dark:hover:text-saffron ${active ? "text-clay dark:text-saffron" : "text-ink dark:text-shell"}"
                     ${active ? 'aria-current="page"' : ""}
                 >
-                    ${link.label}
+                    ${escapeHtml(link.label)}
                     <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
                 </a>
             </li>
@@ -89,22 +120,23 @@ document.addEventListener("DOMContentLoaded", () => {
             <div class="fw-container">
                 <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 py-5 sm:py-6">
                     <p class="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-ink/60 md:block dark:text-shell/60">
-                        An Independent Food Journal
+                        ${escapeHtml(descriptor)}
                     </p>
 
                     <a href="/" class="justify-self-center text-center">
                         <span class="block font-display text-5xl font-medium leading-none tracking-[-0.04em] text-ink sm:text-6xl dark:text-shell">
-                            FOODWAYS
+                            ${escapeHtml(brandName)}
                         </span>
                         <span class="mt-2 block font-mono text-[9px] uppercase tracking-[0.24em] text-clay md:hidden dark:text-saffron">
-                            An Independent Food Journal
+                            ${escapeHtml(descriptor)}
                         </span>
                     </a>
 
                     <div class="flex items-center justify-end gap-4">
-                        <a href="/submit" class="hidden fw-button-ghost md:inline-flex" aria-label="Submit a recipe">
-                            Submit a recipe
-                        </a>
+                        ${cta.visible ? `
+                        <a href="${escapeHtml(cta.href)}" class="hidden fw-button-ghost md:inline-flex" aria-label="${escapeHtml(cta.label)}">
+                            ${escapeHtml(cta.label)}
+                        </a>` : ""}
                         <button
                             id="menuBtn"
                             type="button"
@@ -124,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         ${desktopLinks}
                     </ul>
                     <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/50 dark:text-shell/50">
-                        Stories behind what we eat.
+                        ${escapeHtml(tagline)}
                     </p>
                 </div>
             </div>
@@ -144,10 +176,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <a href="/" class="block font-display text-4xl leading-none tracking-[-0.04em]">
-                            FOODWAYS
+                            ${escapeHtml(brandName)}
                         </a>
                         <p class="mt-2 font-mono text-[9px] uppercase tracking-[0.22em] text-clay dark:text-saffron">
-                            An Independent Food Journal
+                            ${escapeHtml(descriptor)}
                         </p>
                     </div>
 
@@ -167,12 +199,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     </ul>
                 </nav>
 
-                <a href="/submit" class="fw-button mt-8 w-full">
-                    Submit a recipe
-                </a>
+                ${cta.visible ? `
+                <a href="${escapeHtml(cta.href)}" class="fw-button mt-8 w-full">
+                    ${escapeHtml(cta.label)}
+                </a>` : ""}
 
                 <p class="mt-10 font-mono text-[10px] uppercase leading-6 tracking-[0.16em] text-ink/50 dark:text-shell/50">
-                    Stories behind what we eat.
+                    ${escapeHtml(tagline)}
                 </p>
             </aside>
         </nav>

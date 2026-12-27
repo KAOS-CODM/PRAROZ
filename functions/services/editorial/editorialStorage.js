@@ -8,6 +8,9 @@ const {
     User,
     ArticleRevision,
     AuditLog,
+    SiteSetting,
+    StaticPage,
+    StaticPageRevision,
 } = require("../../models");
 
 const { createRepository } = require("./repository");
@@ -68,6 +71,26 @@ const auditLogs = createRepository({
     defaultSort: { created_at: -1 },
 });
 
+const siteSettings = createRepository({
+    model: SiteSetting,
+    collection: "site_settings",
+    defaultSort: { created_at: -1 },
+    uniqueFields: ["key"],
+});
+
+const staticPages = createRepository({
+    model: StaticPage,
+    collection: "static_pages",
+    defaultSort: { updated_at: -1, created_at: -1 },
+    uniqueFields: ["slug"],
+});
+
+const staticPageRevisions = createRepository({
+    model: StaticPageRevision,
+    collection: "static_page_revisions",
+    defaultSort: { created_at: -1 },
+});
+
 module.exports = {
     articles,
     contributors,
@@ -78,4 +101,7 @@ module.exports = {
     users,
     revisions,
     auditLogs,
+    siteSettings,
+    staticPages,
+    staticPageRevisions,
 };

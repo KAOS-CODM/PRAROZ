@@ -67,12 +67,12 @@
     const desc = meta.description;
     const img = normalizeImageUrlMaybe(heroImage);
     content.innerHTML = `
-      <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
-        <a href="/" class="hover:text-clay dark:hover:text-saffron">Home</a>
-        <span aria-hidden="true">/</span>
-        <a href="/explore" class="hover:text-clay dark:hover:text-saffron">Explore</a>
-        <span aria-hidden="true">/</span>
-        <span class="text-ink/70 dark:text-shell/70">${escapeHtml(meta.name)}</span>
+      <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+        <a href="/" class="transition-colors hover:text-clay dark:hover:text-saffron">Home</a>
+        <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+        <a href="/explore" class="transition-colors hover:text-clay dark:hover:text-saffron">Explore</a>
+        <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+        <span class="text-ink/70 dark:text-shell/70" aria-current="page">${escapeHtml(meta.name)}</span>
       </nav>
       <section class="grid gap-8 border-b border-ink/15 pb-10 dark:border-shell/15 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-end">
         <div class="min-w-0">

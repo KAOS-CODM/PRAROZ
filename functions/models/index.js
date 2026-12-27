@@ -13,6 +13,9 @@ const Media = require('./Media');
 const User = require('./User');
 const ArticleRevision = require('./ArticleRevision');
 const AuditLog = require('./AuditLog');
+const SiteSetting = require('./SiteSetting');
+const StaticPage = require('./StaticPage');
+const StaticPageRevision = require('./StaticPageRevision');
 
 module.exports = {
   Recipe,
@@ -30,4 +33,7 @@ module.exports = {
   User,
   ArticleRevision,
   AuditLog,
+  SiteSetting,
+  StaticPage,
+  StaticPageRevision,
 };

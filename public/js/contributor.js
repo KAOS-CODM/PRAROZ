@@ -84,7 +84,13 @@ document.addEventListener('DOMContentLoaded', () => {
     root.innerHTML = `
       <section class="border-b border-ink/15 dark:border-shell/15">
         <div class="fw-container py-10 sm:py-14">
-          <a href="/articles" class="fw-link">Back to journal</a>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink/45 dark:text-shell/45">
+            <a href="/" class="transition-colors hover:text-clay dark:hover:text-saffron">Home</a>
+            <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+            <a href="/contributors" class="transition-colors hover:text-clay dark:hover:text-saffron">Contributors</a>
+            <span aria-hidden="true" class="text-ink/30 dark:text-shell/30">/</span>
+            <span class="max-w-[18rem] truncate text-ink/70 dark:text-shell/70 sm:max-w-[28rem]" aria-current="page">${escapeHtml(name)}</span>
+          </nav>
           <div class="mt-6 grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
             <div>
               ${portraitUrl ? `<div class="max-w-sm overflow-hidden bg-shell dark:bg-white/5" style="aspect-ratio:4/5;"><img src="${escapeHtml(portraitUrl)}" alt="${escapeHtml(portraitAlt)}" class="h-full w-full object-cover" loading="lazy" data-fallback-image="true"></div>` : `<div class="max-w-sm border border-ink/10 bg-shell/40 dark:border-shell/10 dark:bg-white/[0.03]" style="aspect-ratio:4/5;"></div>`}
