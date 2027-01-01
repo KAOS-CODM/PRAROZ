@@ -267,8 +267,13 @@ router.get('/data/:file', (req, res) => {
 
   try {
     return res.json(readJSON(FILES[file]));
-  } catch (_e) {
-    return res.status(500).json({ message: 'Error reading file.' });
+  } catch (err) {
+    // Missing/corrupt data file must not 500: frontend consumers (explore,
+    // category pages) are built to render defaults from an empty object,
+    // and one failed file should not take down the whole page load.
+    // Log loudly so an undeployed data file is visible in server logs.
+    console.error(`GET /api/data/${file} failed to read ${FILES[file]}:`, err);
+    return res.json({});
   }
 });
 
