@@ -1,0 +1,81 @@
+/* FOODWAYS recipe carousel - editorial, minimal */
+.fw-carousel { position: relative; }
+.fw-carousel-top { display: flex; align-items: center; justify-content: flex-end; margin-bottom: 1rem; }
+.fw-carousel-controls { display: inline-flex; align-items: center; gap: 0.75rem; }
+.fw-carousel-btn {
+  width: 2.75rem; height: 2.75rem; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(25,23,19,0.2); background: transparent; color: #191713;
+  font-size: 0.8rem; cursor: pointer; transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+.fw-carousel-btn:hover { border-color: #A64B2A; color: #A64B2A; }
+.fw-carousel-btn:focus-visible { outline: 2px solid #A64B2A; outline-offset: 2px; }
+.dark .fw-carousel-btn { border-color: rgba(246,241,232,0.2); color: #F6F1E8; }
+.dark .fw-carousel-btn:hover { border-color: #D99A2B; color: #D99A2B; }
+.dark .fw-carousel-btn:focus-visible { outline-color: #D99A2B; }
+.fw-carousel-status {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(25,23,19,0.55); min-width: 3.5rem; text-align: center;
+}
+.dark .fw-carousel-status { color: rgba(246,241,232,0.55); }
+.fw-carousel-viewport { overflow: hidden; touch-action: pan-y; }
+.fw-carousel-track { display: flex; transition: transform 420ms ease; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .fw-carousel-track { transition: none; }
+}
+.fw-carousel-slide { min-width: 100%; flex: 0 0 100%; }
+.fw-carousel-dots { display: flex; align-items: center; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
+.fw-carousel-dot {
+  width: 1.75rem; height: 2px; padding: 0; border: 0; background: rgba(25,23,19,0.2);
+  cursor: pointer; transition: background-color 180ms ease, width 180ms ease;
+}
+.fw-carousel-dot:hover { background: rgba(25,23,19,0.45); }
+.fw-carousel-dot:focus-visible { outline: 2px solid #A64B2A; outline-offset: 3px; }
+.fw-carousel-dot--active { background: #A64B2A; width: 2.5rem; }
+.dark .fw-carousel-dot { background: rgba(246,241,232,0.2); }
+.dark .fw-carousel-dot:hover { background: rgba(246,241,232,0.45); }
+.dark .fw-carousel-dot--active { background: #D99A2B; }
+.dark .fw-carousel-dot:focus-visible { outline-color: #D99A2B; }
+/* screen reader only (tailwind may already have sr-only, but ensure) */
+.sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+
+/* Layout */
+.fw-carousel-layout { display: grid; gap: 1.5rem; }
+.fw-carousel-layout--feature { align-items: end; }
+.fw-carousel-layout--compact { align-items: start; }
+@media (min-width: 640px) {
+  .fw-carousel-layout--compact { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+}
+@media (min-width: 1024px) {
+  .fw-carousel-layout--feature { grid-template-columns: 1.1fr 0.9fr; gap: 1.5rem; }
+}
+
+/* Media (reserved aspect ratio to avoid layout shift) */
+.fw-carousel-media { display: block; overflow: hidden; background: rgba(25,23,19,0.06); }
+.dark .fw-carousel-media { background: rgba(246,241,232,0.05); }
+.fw-carousel-media--feature { aspect-ratio: 4 / 5; }
+.fw-carousel-media--compact { aspect-ratio: 4 / 3; }
+@media (min-width: 640px) {
+  .fw-carousel-media--feature { aspect-ratio: 4 / 3; }
+}
+@media (min-width: 1024px) {
+  .fw-carousel-media--feature { aspect-ratio: 16 / 10; }
+}
+.fw-carousel-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 700ms ease;
+}
+.fw-carousel-media:hover .fw-carousel-img { transform: scale(1.02); }
+@media (prefers-reduced-motion: reduce) {
+  .fw-carousel-img { transition: none; }
+  .fw-carousel-media:hover .fw-carousel-img { transform: none; }
+}
+
+.fw-carousel-body--feature { padding: 0.5rem 0; }
+.fw-carousel-body--compact { padding: 0.25rem 0; }
+@media (min-width: 1024px) {
+  .fw-carousel-body--feature { padding: 1.5rem 0; }
+}
+.fw-carousel-desc {
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}

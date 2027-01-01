@@ -112,6 +112,7 @@ requirements.txt
 text*.js
 public/css/*.css
 !public/css/styles.css
+!public/css/carousel.css
 public/video
 *.txt
 *.php
