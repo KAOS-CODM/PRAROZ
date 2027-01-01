@@ -33,6 +33,12 @@ const contactLimiter = rateLimit({
 
 app.disable("x-powered-by");
 
+// Render terminates TLS at its proxy and forwards requests over http.
+// Trust its X-Forwarded-* headers (one hop) so req.protocol is https;
+// otherwise server-generated absolute URLs (canonical, og:image, favicon)
+// come out as http:// and are blocked by the CSP img-src on https pages.
+app.set("trust proxy", 1);
+
 app.use(
   helmet({
     contentSecurityPolicy: {
