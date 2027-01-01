@@ -2,7 +2,7 @@ const isLocal = window.location.hostname === "127.0.0.1" || window.location.host
 
 window.API_BASE_URL = isLocal
     ? `${window.location.origin}/api`
-    : "https://praroz.onrender.com/api";
+    : `${window.location.origin}/api`;
 
 window.CLOUDINARY_CLOUD_NAME = "dbdtvd1qj"; 
 window.CLOUDINARY_UPLOAD_PRESET = "PraRoz images"; 

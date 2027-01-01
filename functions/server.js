@@ -93,6 +93,7 @@ app.use(
           "http://localhost:3000",
           "http://127.0.0.1:3000",
           "https://praroz-50094.web.app",
+          "https://foodways.onrender.com",
           "https://praroz.onrender.com",
           "https://www.google-analytics.com",
           "https://region1.google-analytics.com",
@@ -165,9 +166,23 @@ app.use(
     next();
 });*/
 
+function allowOrigin(reqOrigin) {
+  if (!reqOrigin) return false;
+  try {
+    const url = new URL(reqOrigin);
+    // Allow the site's own render.com domain and the legacy web.app domain
+    return url.origin === 'https://foodways.onrender.com'
+        || url.origin === 'https://praroz-50094.web.app'
+        || url.origin.startsWith('http://localhost:3000')
+        || url.origin === 'https://praroz-50094.web.app';
+  } catch {
+    return false;
+  }
+}
+
 app.use(
   cors({
-    origin: ['https://praroz-50094.web.app', 'http://localhost:3000'],
+    origin: allowOrigin,
     methods: [
         "GET",
         "POST",
