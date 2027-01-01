@@ -1,6 +1,6 @@
 require('dotenv').config();
 const helmet = require("helmet");
-const { connectDB, disconnectDB, getMongoReadiness } = require('./database');
+const { connectDB, disconnectDB, getMongoReadiness, isJsonFallbackAllowed } = require('./database');
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -263,6 +263,13 @@ app.use((req, res, next) => {
 
 // Final 404 handler (covers any unavailable URL/route)
 app.use((req, res) => {
+  // Missing static assets must not be served the HTML 404 page: a stylesheet
+  // request answered with text/html is refused by strict-MIME browsers,
+  // which hides the real problem (the asset simply was not deployed).
+  const ext = path.extname(req.path || '').toLowerCase();
+  if (ext && ext !== '.html' && ext !== '.htm') {
+    return res.status(404).type('text/plain').send('Not found');
+  }
   res.status(404).sendFile(path.join(__dirname, '../public/404.html'));
 });
 
@@ -347,6 +354,13 @@ function registerShutdownHandlers() {
 async function startServer() {
     try {
         await connectDB();
+
+        const readiness = getMongoReadiness();
+        if (readiness.fallbackAllowed) {
+            console.warn("⚠️  FOODWAYS_ALLOW_JSON_FALLBACK=true. JSON fallback is enabled. This is for isolated dev/tests only; MongoDB must remain the authoritative store for real content.");
+        } else {
+            console.log("Storage mode: strict MongoDB (JSON fallback disabled).");
+        }
 
         httpServer = app.listen(PORT, "0.0.0.0", () => {
             console.log(`🚀 Server running on http://localhost:${PORT}`);
