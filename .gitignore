@@ -148,6 +148,9 @@ functions/data/contents.json
 functions/data/popup.json
 functions/data/submissions.json
 functions/data/subscribers.json
+# Static editorial content served read-only by GET /api/data/:file (not runtime data)
+!functions/data/contents.json
+!functions/data/popup.json
 
 # FOODWAYS local editorial runtime data (do not commit)
 functions/data/editorial/users.json
